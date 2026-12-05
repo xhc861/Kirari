@@ -52,7 +52,7 @@ const { remarkPluginFrontmatter } = await render(entry);
             <span>{remarkPluginFrontmatter.words} {i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}</span>
             <span>{remarkPluginFrontmatter.minutes} {i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}</span>
             <a href={url} aria-label={title} class="read-link">
-                <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />
+                <span>阅读全文</span><Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />
             </a>
         </div>
     </div>
@@ -69,7 +69,8 @@ const { remarkPluginFrontmatter } = await render(entry);
     .post-excerpt { color:var(--text-secondary); line-height:1.75; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
     .post-foot { display:flex; align-items:center; gap:.8rem; margin-top:1rem; border-top:1px solid var(--line-divider); padding-top:.65rem; color:var(--text-secondary); font-size:.83rem; font-variant-numeric:tabular-nums; }
     .post-foot span + span { border-left:1px solid var(--surface-edge); padding-left:.8rem; }
-    .read-link { margin-left:auto; width:2.55rem; height:2.55rem; display:grid; place-items:center; border-radius:50%; background:var(--btn-regular-bg); color:var(--btn-content); font-size:1.3rem; }
+    .read-link { margin-left:auto; padding:0 .85rem; min-height:44px; display:flex; align-items:center; justify-content:center; gap:.4rem; border-radius:2rem; background:var(--btn-regular-bg); color:var(--btn-content); font-size:1.3rem; }
+    .read-link span {font:600 .9rem/1.15 system-ui,sans-serif;}
     .read-link:hover { background:var(--btn-regular-bg-hover); }
     .cover { min-width:0; overflow:hidden; }
     @media(min-width:768px) { .illustrated { grid-template-columns:minmax(0,1fr) 28%; } }

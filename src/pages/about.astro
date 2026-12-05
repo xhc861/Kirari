@@ -1,4 +1,6 @@
 ---
+import { url } from "../utils/url-utils";
+import { profileConfig } from "../config";
 import Markdown from "@components/misc/Markdown.astro";
 import { getEntry, render } from "astro:content";
 import I18nKey from "../i18n/i18nKey";
@@ -12,13 +14,21 @@ if (!aboutPost) {
 }
 
 const { Content } = await render(aboutPost);
+const mail = profileConfig.links.find(link => link.url.endsWith("/mail.html"));
 ---
 <MainGridLayout title={i18n(I18nKey.about)} description={i18n(I18nKey.about)}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-        <div class="card-base z-10 px-5 md:px-9 py-6 relative w-full ">
+        <div class="about-letter card-base z-10 px-5 md:px-9 py-6 relative w-full ">
             <Markdown class="mt-2">
                 <Content />
             </Markdown>
+            {mail && <a data-no-swup class="write-link" href={url(mail.url)}>给作者写信 <span aria-hidden="true">↗</span></a>}
         </div>
     </div>
 </MainGridLayout>
+
+<style>
+    .about-letter {border-top:5px solid transparent; border-image:var(--airmail-edge) 1;}
+    .about-letter :global(.custom-md h1:first-child) {font:650 clamp(2.1rem,4vw,3.3rem)/1.2 var(--font-display);}
+    .write-link {display:inline-flex; align-items:center; min-height:44px; margin:1rem 0 .3rem; padding:.6rem 1rem; gap:.75rem; background:var(--btn-regular-bg); color:var(--btn-content); border-radius:2rem;}
+</style>
