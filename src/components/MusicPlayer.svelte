@@ -1,4 +1,5 @@
 <script lang="ts">
+import { url } from "../utils/url-utils";
 import { onDestroy, onMount } from "svelte";
 
 interface Song {
@@ -26,73 +27,47 @@ let errorMsg = "";
 $: currentSong = playlist[currentIndex];
 $: progress = duration > 0 ? (currentTime / duration) * 100 : 0;
 
+function usableSongs(value: unknown): Song[] {
+    return Array.isArray(value) ? value.filter(song => song && typeof song.src === "string" && song.src.trim()) : [];
+}
+
 onMount(() => {
-	if (audio) {
-		audio.volume = volume;
-	}
+    audio.volume = volume;
+    const fallback = usableSongs(playlist);
+    let siteSongs: Promise<Song[]> | undefined;
+    let revision = 0;
 
-	/*
-	 * 播放列表来源，优先级从高到低：
-	 *   1. localStorage —— 用户在设置面板里加的歌，属于个人偏好
-	 *   2. public/music-playlist.json —— 站点自带的歌单
-	 *   3. 组件传入的占位项
-	 *
-	 * 第 2 条原本是缺的：播放器只读 localStorage，那个 JSON 从没被读过，
-	 * 站长编辑它不会有任何效果 —— 而展板其他模块全都读各自的 JSON。
-	 */
-	const savedPlaylist = localStorage.getItem("musicPlaylist");
-	let loadedFromStorage = false;
-	if (savedPlaylist) {
-		try {
-			const customPlaylist = JSON.parse(savedPlaylist);
-			if (customPlaylist && customPlaylist.length > 0) {
-				playlist = customPlaylist;
-				loadedFromStorage = true;
-			}
-		} catch (e) {
-			console.error("Failed to load custom playlist:", e);
-		}
-	}
+    async function refreshPlaylist() {
+        const version = ++revision;
+        let tracks: Song[] = [];
+        try { tracks = usableSongs(JSON.parse(localStorage.getItem("musicPlaylist") || "[]")); }
+        catch { /* A damaged local preference can fall back to the site playlist. */ }
+        if (!tracks.length) {
+            siteSongs ??= fetch(url("/music-playlist.json"))
+                .then(async response => response.ok ? usableSongs(await response.json()) : [])
+                .catch((): Song[] => []);
+            tracks = await siteSongs;
+            if (!tracks.length) tracks = fallback;
+        }
+        if (version !== revision) return;
+        const index = tracks.findIndex(song => song.src === currentSong?.src);
+        if (index < 0) {
+            audio.pause();
+            autoPlayNext = false;
+            currentTime = duration = 0;
+            errorMsg = "";
+        }
+        currentIndex = Math.max(0, index);
+        playlist = tracks;
+        if (!tracks.length) isExpanded = false;
+    }
 
-	if (!loadedFromStorage) {
-		fetch("/music-playlist.json", { cache: "no-store" })
-			.then((r) => (r.ok ? r.json() : null))
-			.then((data) => {
-				// 只认有实际音频地址的条目，避免占位项挤掉真实歌单
-				const usable = Array.isArray(data)
-					? data.filter((s) => s && typeof s.src === "string" && s.src.trim())
-					: [];
-				if (usable.length > 0) playlist = usable;
-			})
-			.catch(() => {
-				/* 文件缺失或格式错误时保持传入的占位项 */
-			});
-	}
-
-	// 监听播放列表更新
-	const handlePlaylistUpdate = () => {
-		const savedPlaylist = localStorage.getItem("musicPlaylist");
-		if (savedPlaylist) {
-			try {
-				const customPlaylist = JSON.parse(savedPlaylist);
-				if (customPlaylist && customPlaylist.length > 0) {
-					playlist = customPlaylist;
-					// 如果当前索引超出范围，重置为 0
-					if (currentIndex >= playlist.length) {
-						currentIndex = 0;
-					}
-				}
-			} catch (e) {
-				console.error("Failed to load custom playlist:", e);
-			}
-		}
-	};
-
-	window.addEventListener("effectsSettingsChanged", handlePlaylistUpdate);
-
-	return () => {
-		window.removeEventListener("effectsSettingsChanged", handlePlaylistUpdate);
-	};
+    refreshPlaylist();
+    window.addEventListener("effectsSettingsChanged", refreshPlaylist);
+    return () => {
+        revision++;
+        window.removeEventListener("effectsSettingsChanged", refreshPlaylist);
+    };
 });
 
 /**
@@ -260,6 +235,7 @@ onDestroy(() => {
   on:error={handleError}
 ></audio>
 
+{#if currentSong?.src}
 <div class="music-player" class:expanded={isExpanded}>
   <!--
     收起态：一张会转的唱片，进度画成绕着它的圆环。
@@ -475,6 +451,8 @@ onDestroy(() => {
     </div>
   {/if}
 </div>
+
+{/if}
 
 <style>
   .music-player {
