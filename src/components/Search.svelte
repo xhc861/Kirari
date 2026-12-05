@@ -125,9 +125,11 @@ async function togglePanel() {
 }
 
 function handleOutsideClick(event: MouseEvent) {
-	if (event.target instanceof Element && !event.target.closest("#search-panel, #search-bar, #search-switch")) {
-		open = false;
-	}
+	// 重试或历史按钮可能在点击过程中卸载，事件路径仍包含原来的面板。
+	const inside = event.composedPath().some((el) =>
+		el instanceof Element && el.matches("#search-panel, #search-bar, #search-switch"),
+	);
+	if (!inside) open = false;
 }
 
 // Pagefind 摘要只保留高亮标记，正文（包括 HTML 示例）交给 Svelte 作为文本渲染。
