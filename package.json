@@ -39,7 +39,7 @@
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.14",
     "astro-expressive-code": "^0.44.1",
-    "astro-icon": "^1.1.5",
+    "astro-icon": "^1.2.0",
     "canvas-confetti": "^1.9.4",
     "echarts": "^6.1.0",
     "hastscript": "^9.0.1",
@@ -77,5 +77,10 @@
     "browserslist": "^4.28.8",
     "lightningcss": "^1.33.0"
   },
-  "packageManager": "pnpm@9.14.4"
+  "packageManager": "pnpm@9.14.4",
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+    }
+  }
 }
