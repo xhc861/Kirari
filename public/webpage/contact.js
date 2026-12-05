@@ -22,9 +22,11 @@ document.addEventListener("DOMContentLoaded", () => {
     button.className = "copy";
     button.textContent = "复制";
     button.setAttribute("aria-label", "复制 " + address.textContent);
+    let resetLabel;
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(address.textContent);
+        button.textContent = "已复制";
         status.textContent = "已复制 " + address.textContent;
       } catch {
         const range = document.createRange();
@@ -32,8 +34,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
+        button.textContent = "已选中";
         status.textContent = "已选中邮箱地址，请手动复制。";
       }
+      clearTimeout(resetLabel);
+      resetLabel = setTimeout(() => { button.textContent = "复制"; }, 2500);
     });
     address.after(button);
   }
