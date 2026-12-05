@@ -434,13 +434,13 @@ onDestroy(() => observer?.disconnect());
     padding: 0.25rem 0.65rem;
     border: none;
     background: transparent;
-    color: rgba(0, 0, 0, 0.42);
+    color: var(--text-secondary);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     transition: color 0.18s ease;
   }
-  :global(.dark) .chapter-link { color: rgba(255, 255, 255, 0.42); }
+  :global(.dark) .chapter-link { color: var(--text-secondary); }
   .chapter-link:hover { color: var(--primary); }
   .chapter-link.active { color: var(--primary); }
 
@@ -627,7 +627,7 @@ onDestroy(() => observer?.disconnect());
   .cell[data-size="full"]   { grid-column: span var(--sp-full); }
 
   @media (max-width: 767px) {
-    .chapters { top: 4.5rem; }
+    .chapters { top: 4.5rem; margin-inline:0; gap:.35rem; }
     .chapter-hint { display: none; }
   }
 

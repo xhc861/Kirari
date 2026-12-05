@@ -38,74 +38,40 @@ const className = Astro.props.class;
 
 const hasCover = image !== undefined && image !== null && image !== "";
 
-const coverWidth = "28%";
+
 
 const { remarkPluginFrontmatter } = await render(entry);
 
 ---
-<div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", className]} style={style}>
-    <div class:list={["pl-6 md:pl-9 pr-6 md:pr-2 pt-6 md:pt-7 pb-6 relative", {"w-full md:w-[calc(100%_-_52px_-_12px)]": !hasCover, "w-full md:w-[calc(100%_-_var(--coverWidth)_-_12px)]": hasCover}]}>
-        <a href={url}
-           class="transition group w-full block font-bold mb-3 text-3xl text-90
-        hover:text-[var(--primary)] dark:hover:text-[var(--primary)]
-        active:text-[var(--title-active)] dark:active:text-[var(--title-active)]
-        before:w-1 before:h-5 before:rounded-md before:bg-[var(--primary)]
-        before:absolute before:top-[35px] before:left-[18px] before:hidden md:before:block
-        ">
-            {title}
-            <Icon class="inline text-[2rem] text-[var(--primary)] md:hidden translate-y-0.5 absolute" name="material-symbols:chevron-right-rounded" ></Icon>
-            <Icon class="text-[var(--primary)] text-[2rem] transition hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 -translate-x-1 group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>
-        </a>
-
-        <!-- metadata -->
-        <PostMetadata published={published} updated={updated} tags={tags} category={category} hideTagsForMobile={true} hideUpdateDate={true} class="mb-4"></PostMetadata>
-
-        <!-- description -->
-        <div class:list={["transition text-75 mb-3.5 pr-4", {"line-clamp-2 md:line-clamp-1": !description}]}>
-            { description || remarkPluginFrontmatter.excerpt }
+<article class:list={["post-card card-base", className, { illustrated: hasCover }]} style={style}>
+    <div class="post-copy">
+        <PostMetadata published={published} updated={updated} tags={tags} category={category} hideTagsForMobile={true} hideUpdateDate={true} class="post-details" />
+        <h2><a href={url}>{title}</a></h2>
+        <p class="post-excerpt">{description || remarkPluginFrontmatter.excerpt}</p>
+        <div class="post-foot">
+            <span>{remarkPluginFrontmatter.words} {i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}</span>
+            <span>{remarkPluginFrontmatter.minutes} {i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}</span>
+            <a href={url} aria-label={title} class="read-link">
+                <Icon name="material-symbols:arrow-forward-rounded" aria-hidden="true" />
+            </a>
         </div>
-
-        <!-- word count and read time  -->
-        <div class="text-sm text-black/30 dark:text-white/30 flex gap-4 transition">
-            <div>
-                {remarkPluginFrontmatter.words} {" " + i18n(remarkPluginFrontmatter.words === 1 ? I18nKey.wordCount : I18nKey.wordsCount)}
-            </div>
-            <div>|</div>
-            <div>
-                {remarkPluginFrontmatter.minutes} {" " + i18n(remarkPluginFrontmatter.minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
-            </div>
-        </div>
-
     </div>
-
-    {hasCover && <a href={url} aria-label={title}
-                    class:list={["group",
-                        "max-h-[20vh] md:max-h-none mx-4 mt-4 -mb-2 md:mb-0 md:mx-0 md:mt-0",
-                        "md:w-[var(--coverWidth)] relative md:absolute md:top-3 md:bottom-3 md:right-3 rounded-xl overflow-hidden active:scale-95"
-                    ]} >
-        <div class="absolute pointer-events-none z-10 w-full h-full group-hover:bg-black/30 group-active:bg-black/50 transition"></div>
-        <div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
-            <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 text-white text-5xl">
-            </Icon>
-        </div>
-        <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="Cover Image of the Post"
-                  class="w-full h-full">
-        </ImageWrapper>
+    {hasCover && <a href={url} class="cover" aria-label={title}>
+        <ImageWrapper src={image} basePath={path.join("content/posts/", getDir(entry.id))} alt="" class="h-full w-full" />
     </a>}
+</article>
 
-    {!hasCover &&
-        <a href={url} aria-label={title} class="hidden! md:flex! btn-regular w-[3.25rem]
-         absolute right-3 top-3 bottom-3 rounded-xl bg-[var(--enter-btn-bg)]
-         hover:bg-[var(--enter-btn-bg-hover)] active:bg-[var(--enter-btn-bg-active)] active:scale-95
-        ">
-            <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition text-[var(--primary)] text-4xl mx-auto">
-            </Icon>
-        </a>
-    }
-</div>
-<div class="transition border-t-[1px] border-dashed mx-6 border-black/10 dark:border-white/[0.15] last:border-t-0 md:hidden"></div>
-
-<style define:vars={{coverWidth}}>
+<style>
+    .post-card { display:grid; min-width:0; }
+    .post-copy { min-width:0; padding:clamp(1.3rem,3vw,2.2rem); }
+    .post-copy h2 { margin:.85rem 0 .6rem; font:600 clamp(1.45rem,2.5vw,2.12rem)/1.4 var(--font-display); letter-spacing:-.025em; overflow-wrap:anywhere; }
+    .post-copy h2 a:hover { color:var(--btn-content); }
+    .post-excerpt { color:var(--text-secondary); line-height:1.75; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .post-foot { display:flex; align-items:center; gap:.8rem; margin-top:1rem; border-top:1px solid var(--line-divider); padding-top:.65rem; color:var(--text-secondary); font-size:.83rem; font-variant-numeric:tabular-nums; }
+    .post-foot span + span { border-left:1px solid var(--surface-edge); padding-left:.8rem; }
+    .read-link { margin-left:auto; width:2.55rem; height:2.55rem; display:grid; place-items:center; border-radius:50%; background:var(--btn-regular-bg); color:var(--btn-content); font-size:1.3rem; }
+    .read-link:hover { background:var(--btn-regular-bg-hover); }
+    .cover { min-width:0; overflow:hidden; }
+    @media(min-width:768px) { .illustrated { grid-template-columns:minmax(0,1fr) 28%; } }
+    @media(max-width:767px) { .cover { grid-row:1; height:10rem; } }
 </style>

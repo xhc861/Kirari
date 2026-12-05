@@ -9,9 +9,18 @@
     .card-base {
         @apply rounded-[var(--radius-large)] overflow-hidden bg-[var(--card-bg)] transition;
     }
-    h1, h2, h3, h4, h5, h6, p, a, span, li, ul, ol, blockquote, code, pre, table, th, td, strong {
-        @apply transition;
+    .card-base {
+        border: 1px solid var(--surface-edge);
+        box-shadow: 0 5px 20px -16px oklch(0.3 0.03 var(--hue) / .34);
     }
+    .page-heading, .markdown-content :is(h1, h2), #post-container h1 {
+        font-family: var(--font-display);
+        text-wrap: pretty;
+        overflow-wrap: anywhere;
+    }
+    .page-heading { font-size: clamp(1.85rem, 3vw, 2.65rem); line-height: 1.25; }
+    .float-panel { border: 1px solid var(--surface-edge); }
+    .float-panel-closed { visibility: hidden; }
     .card-shadow {
         @apply drop-shadow-[0_2px_4px_rgba(0,0,0,0.005)]
     }
@@ -73,8 +82,8 @@
     }
 
     .meta-icon {
-        @apply w-8 h-8 transition rounded-md flex items-center justify-center bg-[var(--btn-regular-bg)]
-        text-[var(--btn-content)] mr-2
+        @apply w-5 h-6 flex items-center justify-center
+        text-[var(--btn-content)] mr-1
     }
     .with-divider {
         @apply before:content-['/'] before:ml-1.5 before:mr-1.5 before:text-[var(--meta-divider)] before:text-sm
@@ -88,6 +97,14 @@
 
 .custom-md img, #post-cover img {
     @apply cursor-zoom-in
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--btn-content);
+    outline-offset: 2px;
+}
+#search-bar:focus-within, #search-bar-inside:focus-within {
+    box-shadow: inset 0 0 0 2px var(--btn-content);
 }
 
 ::selection {
