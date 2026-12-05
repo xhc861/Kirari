@@ -1,4 +1,5 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import { url } from "../utils/url-utils";
 
@@ -6,22 +7,27 @@ interface Props {
     title: string;
     icon: string;
     description?: string;
+    art?: ImageMetadata;
     parent?: { name: string; path: string };
 }
-const { title, icon, description, parent } = Astro.props;
+const { title, icon, description, parent, art } = Astro.props;
 ---
-<header class="section-cover">
+<header class:list={["section-cover", {illustrated:art}]}>
     <div class="section-type">
         {parent && <a class="parent-link" href={url(parent.path)}><span aria-hidden="true">←</span> {parent.name}</a>}
         <h1>{title}</h1>
         {description && <p>{description}</p>}
     </div>
-    <div class="section-stamp" aria-hidden="true"><Icon name={icon} /></div>
+    {art ? <Image src={art} class="cover-art" widths={[240,480,720]} sizes="(max-width:767px) 30vw, 320px" alt="" />
+         : <div class="section-stamp" aria-hidden="true"><Icon name={icon} /></div>}
 </header>
 <style>
     .section-cover { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:space-between; gap:1.25rem; padding:clamp(1.3rem,4vw,2.75rem); overflow:hidden; background:var(--cover-ink); color:var(--cover-text); border-radius:var(--radius-large); margin-bottom:1rem; }
     .section-cover::before { content:""; position:absolute; inset:0; z-index:-1; background:repeating-radial-gradient(ellipse at 110% 135%, transparent 0 17px, #f1e9d21c 18px 19px, transparent 20px 29px); mask-image:linear-gradient(90deg,transparent 18%,black); }
     .section-cover::after {content:""; position:absolute; inset:auto 0 0; height:5px; background:var(--airmail-edge);}
+    .illustrated {padding-right:0; gap:0;}
+    .illustrated .section-type {width:63%; padding-right:1rem;}
+    .cover-art {position:absolute; inset:0 0 0 auto; height:100%; width:36%; object-fit:cover; clip-path:polygon(10% 0,100% 0,100% 100%,0 100%);}
     .section-type { min-width:0; }
     h1 { font:600 clamp(2rem,4.4vw,3.55rem)/1.16 var(--font-display); overflow-wrap:anywhere; letter-spacing:-.025em; }
     p { margin-top:.65rem; color:#e1e9e9; line-height:1.55; }

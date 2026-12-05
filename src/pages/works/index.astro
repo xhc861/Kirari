@@ -7,6 +7,9 @@
  *
  * 数量与最近条目都在构建期算好，页面没有任何运行时请求。
  */
+import { Image } from "astro:assets";
+import writingArt from "../../assets/art/writing.webp";
+import musicArt from "../../assets/art/music.webp";
 import SectionHeader from "@components/SectionHeader.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
@@ -23,6 +26,7 @@ const sections = [
 		desc: "教程、实践记录与随笔",
 		href: "/works/posts/",
 		icon: "material-symbols:article-outline-rounded",
+		art: writingArt,
 		count: posts.length,
 		unit: "篇",
 		recent: posts.slice(0, 3).map((p) => ({
@@ -36,6 +40,7 @@ const sections = [
 		desc: "原创与改编乐谱",
 		href: "/works/scores/",
 		icon: "material-symbols:music-note-outline-rounded",
+		art: musicArt,
 		count: scores.length,
 		unit: "首",
 		recent: scores.slice(0, 3).map((s) => ({
@@ -53,6 +58,8 @@ const sections = [
     <div class="works-grid onload-animation">
         {sections.map((s) => (
             <section class="card-base work-card">
+                <Image class="collection-art" src={s.art} widths={[360, 640, 960]} sizes="(min-width:1024px) 420px, (min-width:768px) 46vw, 94vw" alt="" />
+                <div class="work-body">
                 <div class="flex items-center gap-3 mb-1">
                     <Icon name={s.icon} class="text-[1.6rem] text-[var(--primary)]" />
                     <h2><a href={url(s.href)}>{s.name}</a></h2>
@@ -77,6 +84,7 @@ const sections = [
                     {s.name === "文章" ? "查看文章归档" : "查看谱曲目录"}
                     <Icon name="material-symbols:chevron-right-rounded" class="text-[1.1rem]" />
                 </a>
+                </div>
             </section>
         ))}
     </div>
@@ -93,8 +101,8 @@ const sections = [
         .works-grid { grid-template-columns: 1fr 1fr; }
     }
 
-    .work-card { padding:clamp(1.3rem,3vw,2rem); border-top:4px solid var(--btn-content); }
-    .work-card + .work-card {border-top-color:var(--postmark);}
+    .collection-art { display:block; width:100%; aspect-ratio:2.2; height:auto; object-fit:cover; border-bottom:1px solid var(--surface-edge); }
+    .work-body { display:flex; flex:1; flex-direction:column; padding:clamp(1.15rem,3vw,1.8rem); }
     .work-card h2 {font:650 1.7rem/1.4 var(--font-display);}
     .work-card :is(h2 a,.work-recent-title):hover {color:var(--btn-content);text-decoration:underline;}
     .work-recent-title { padding-block:.4rem; }
@@ -145,8 +153,7 @@ const sections = [
     }
     .work-recent-title {
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap:anywhere;
     }
 
     .work-more {
@@ -156,7 +163,8 @@ const sections = [
         gap: 0.15rem;
         font-size: 0.9rem;
         font-weight: 600;
-        color: var(--primary);
+        color:var(--btn-content);
+        min-height:44px;
     }
 
     @media (prefers-reduced-motion: reduce) {

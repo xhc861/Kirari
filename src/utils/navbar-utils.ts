@@ -1,5 +1,5 @@
 import { LinkPresets } from "@constants/link-presets";
-import { navBarConfig } from "@/config";
+import { navBarConfig, profileConfig } from "@/config";
 import type { NavBarLink } from "@/types/config";
 
 /**
@@ -60,3 +60,11 @@ export const NAV_KEY_FALLBACKS: Record<string, string> = {
 	works: "archive",
 	dashboard: "gallery",
 };
+
+/** Local contact pages open as full documents and can also be found in quick navigation. */
+export function getContactChannels() {
+    return profileConfig.links.filter(link => link.url.startsWith("/webpage/")).map(link => ({
+        ...link,
+        name: link.name === "Mail" ? "邮箱" : link.name,
+    }));
+}

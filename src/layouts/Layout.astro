@@ -32,6 +32,7 @@ import {
 	getTagList,
 } from "../utils/content-utils";
 import { resolveOgImage } from "../utils/og-utils";
+import { getContactChannels } from "../utils/navbar-utils";
 import { pathsEqual, url } from "../utils/url-utils";
 import "katex/dist/katex.css";
 
@@ -84,11 +85,12 @@ if (title) {
 const paletteItems = [
 	{ type: "page" as const, title: "首页", url: url("/") },
 	{ type: "page" as const, title: "作品集", url: url("/works/") },
-	{ type: "page" as const, title: "文章", url: url("/works/posts/") },
+	{ type: "page" as const, title: "文章归档", url: url("/works/posts/") },
 	{ type: "page" as const, title: "谱曲", url: url("/works/scores/") },
 	{ type: "page" as const, title: "关于", url: url("/about/") },
-	{ type: "page" as const, title: "友链", url: url("/friends/") },
+	{ type: "page" as const, title: "友链与外站", url: url("/friends/") },
 	{ type: "page" as const, title: "展板", url: url("/dashboard/") },
+	...getContactChannels().map(link => ({type:"page" as const, title:link.name, url:url(link.url), meta:"联系作者"})),
 	...(await getSortedPosts()).map((p) => ({
 		type: "post" as const,
 		title: p.data.title,
