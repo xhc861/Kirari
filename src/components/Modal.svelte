@@ -8,6 +8,19 @@ export let width = "36rem";
 export let initialFocus = "";
 let dialog: HTMLDialogElement;
 
+function cycleTab(event: KeyboardEvent) {
+    if (event.key !== "Tab") return;
+    const items = Array.from(dialog.querySelectorAll<HTMLElement>(
+        'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]'
+    )).filter(item => item.getClientRects().length && !item.closest("[inert]"));
+    const first = items[0], last = items[items.length-1];
+    if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first?.focus();
+    }
+}
+
 onMount(() => {
     const opener = document.activeElement;
     dialog.showModal();
@@ -22,7 +35,7 @@ onMount(() => {
 </script>
 
 <dialog bind:this={dialog} class="site-dialog" aria-label={title} style={`--sheet-width:${width}`}
-    on:cancel|preventDefault={dismiss} on:click|self={dismiss}>
+    on:keydown={cycleTab} on:cancel|preventDefault={dismiss} on:click|self={dismiss}>
     <div class="sheet">
         <header><h2>{title}</h2><button type="button" on:click={dismiss} aria-label={closeLabel}>{closeLabel}</button></header>
         <div class="sheet-body"><slot /></div>

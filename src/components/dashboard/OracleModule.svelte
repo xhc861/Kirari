@@ -231,9 +231,5 @@ onDestroy(() => controller?.abort());
   }
   .again:hover { opacity: 1; }
 
-  .hint {
-    margin: 0;
-    font-size: 0.8rem;
-    opacity: 0.4;
-  }
+
 </style>

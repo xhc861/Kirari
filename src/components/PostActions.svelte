@@ -10,11 +10,7 @@ export let minutes: number;
 
 let showShareModal = false;
 
-/*
- * ShareModal 依赖 qrcode 与 jsbarcode 两个库，静态引入会让它们进入每篇文章的
- * 首屏包（实测 PostActions 产物 94 KB）。分享弹窗默认是关着的，所以改成
- * 点击时才动态加载。
- */
+// 二维码组件只在打开分享时加载。
 let ShareModal: ComponentType | null = null;
 let shareLoading = false;
 
