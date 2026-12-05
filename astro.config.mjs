@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+import * as pagefind from "pagefind";
 import browserslist from "browserslist";
 import { browserslistToTargets } from "lightningcss";
 import { unified } from "@astrojs/markdown-remark";
@@ -91,6 +93,27 @@ export default defineConfig({
 	 * （见 components/misc/RedirectTo.astro）兜底。
 	 */
 	integrations: [
+		{
+			name: "pagefind",
+			hooks: {
+				// 先为实际的客户端页面建索引，再由适配器一起复制到部署目录。
+				"astro:build:generated": async ({ dir, logger }) => {
+					try {
+						const { index, errors } = await pagefind.createIndex({
+							excludeSelectors: ["span.katex", "span.katex-display", "[data-pagefind-ignore]", ".search-panel", "#search-panel"],
+						});
+						if (!index || errors.length) throw new Error(errors.join("\n") || "Pagefind index unavailable");
+						const added = await index.addDirectory({ path: fileURLToPath(dir) });
+						if (added.errors.length) throw new Error(added.errors.join("\n"));
+						const written = await index.writeFiles({ outputPath: fileURLToPath(new URL("pagefind/", dir)) });
+						if (written.errors.length) throw new Error(written.errors.join("\n"));
+						logger.info(`Indexed ${added.page_count} pages`);
+					} finally {
+						await pagefind.close();
+					}
+				},
+			},
+		},
 		swup({
 			theme: false,
 			animationClass: "transition-swup-", // see https://swup.js.org/options/#animationselector
