@@ -19,50 +19,21 @@ const { name, desc, avatar, url, pin = false, dead = false } = Astro.props;
 	data-friend-url={url}
 	class:list={["friend-card card-base group relative overflow-hidden", { "friend-dead": dead }]}
 >
-	<!-- 背景渐变效果 -->
-	<div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-transparent dark:from-blue-950/30 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-	<!-- 主卡片内容 -->
-	<div class="relative z-10 p-5 flex items-center gap-4 h-full">
-		<!-- 头像 -->
-		<div class="shrink-0">
-			{
-				avatar && (
-					<img
-						src={avatar}
-						alt={`${name} avatar`}
-						class="w-14 h-14 rounded-full object-cover shadow-md group-hover:shadow-lg transition-shadow duration-300 ring-2 ring-white dark:ring-gray-700"
-					/>
-				)
-			}
-		</div>
-
-	<!-- 文字内容 -->
-	<div class="flex-1 min-w-0 overflow-hidden">
-		<div class="flex items-center gap-2 min-w-0">
-			<h3 class="text-base font-bold text-gray-900 dark:text-gray-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors duration-300 min-w-0">
-				{name}
-			</h3>
-			{pin && <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full font-semibold shrink-0 whitespace-nowrap">置顶</span>}
-		</div>
-		<p class="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 group-hover:text-gray-700 dark:group-hover:text-gray-300 transition-colors duration-300 overflow-hidden">
-			{desc || "一个有趣的博客"}
-		</p>
-	</div>
-
-		<!-- 右侧箭头 -->
-		<div class="shrink-0 text-gray-400 dark:text-gray-500 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-all duration-300 group-hover:translate-x-1">
-			<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-			</svg>
-		</div>
-	</div>
-
-	<!-- 底部装饰线 -->
-	<div class="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-blue-400 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+    {avatar && <img src={avatar} alt="" loading="lazy" width="48" height="48" />}
+    <div class="friend-info">
+        <h3>{name}</h3>
+        {desc && <p>{desc}</p>}
+        {pin && <small>置顶</small>}
+    </div>
+    <span class="out" aria-hidden="true">↗</span>
 </a>
 
 <style>
-    .friend-card { background: var(--card-bg); border: 1px solid var(--surface-edge); border-radius: var(--radius-large); min-height:6rem; transition:border-color .18s; }
-    .friend-card:hover { border-color:var(--primary); }
+    .friend-card {display:flex; align-items:center; gap:.85rem; min-height:6rem; padding:1rem 1.2rem;}
+    .friend-card:hover {border-color:var(--btn-content);}
+    img {flex:none; width:3rem; height:3rem; border-radius:50%; object-fit:cover; background:var(--btn-regular-bg);}
+    .friend-info {min-width:0; flex:1; overflow-wrap:anywhere;}
+    h3 {font-weight:650; line-height:1.45;}
+    p {margin-top:.25rem; font-size:.9rem; color:var(--text-secondary);}
+    small,.out {color:var(--btn-content);}
 </style>

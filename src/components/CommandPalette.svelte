@@ -1,10 +1,11 @@
 <script lang="ts">
+import Modal from "./Modal.svelte";
 import { onDestroy, onMount } from "svelte";
 
 /**
  * 命令面板。
  *
- * Ctrl/⌘ + K 唤起，键盘驱动：模糊搜索全站文章、标签、分类与页面，
+ * Ctrl/⌘ + K 打开，键盘驱动：模糊搜索全站文章、标签、分类与页面，
  * ↑↓ 选择、Enter 跳转、Esc 关闭。
  *
  * 索引在构建期生成并内联传入 —— 文章不多，几 KB 而已，
@@ -27,10 +28,10 @@ let inputEl: HTMLInputElement | null = null;
 let listEl: HTMLDivElement | null = null;
 
 const TYPE_LABEL: Record<Item["type"], string> = {
-	post: "POST",
-	page: "PAGE",
-	tag: "TAG",
-	category: "CAT",
+	post: "文章",
+	page: "页面",
+	tag: "标签",
+	category: "分类",
 };
 
 /**
@@ -87,7 +88,8 @@ function go(item: Item) {
 function onKeydown(e: KeyboardEvent) {
 	const mod = e.ctrlKey || e.metaKey;
 
-	if (mod && e.key.toLowerCase() === "k") {
+	if (e.isComposing || (!open && document.querySelector("dialog[open], .pswp--open"))) return;
+    if (mod && e.key.toLowerCase() === "k") {
 		e.preventDefault();
 		open ? hide() : show();
 		return;
@@ -119,7 +121,7 @@ function onKeydown(e: KeyboardEvent) {
 		e.preventDefault();
 		cursor = (cursor - 1 + results.length) % Math.max(1, results.length);
 		scrollToCursor();
-	} else if (e.key === "Enter") {
+	} else if (e.key === "Enter" && e.target === inputEl) {
 		e.preventDefault();
 		if (results[cursor]) go(results[cursor]);
 	}
@@ -172,10 +174,7 @@ function modKeyLabel(): string {
 {/if}
 
 {#if open}
-  <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-  <div class="cp-backdrop" on:click={hide}>
-    <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-    <div class="cp-panel" role="dialog" aria-modal="true" aria-label="命令面板" on:click|stopPropagation>
+  <Modal title="站内速查" dismiss={hide} initialFocus=".cp-input" width="38rem">
       <div class="cp-input-row">
         <span class="cp-prompt" aria-hidden="true">&gt;</span>
         <input
@@ -183,20 +182,21 @@ function modKeyLabel(): string {
           bind:value={query}
           class="cp-input"
           type="text"
-          placeholder="搜索文章、标签、页面…"
+          aria-label="搜索文章、标签或页面"
+          placeholder="搜索文章、标签或页面"
           autocomplete="off"
           spellcheck="false"
         />
-        <kbd class="cp-esc">ESC</kbd>
+
       </div>
 
       <div class="cp-list" bind:this={listEl}>
         {#if results.length === 0}
-          <div class="cp-empty">没有匹配项</div>
+          <div class="cp-empty">没有找到相关内容</div>
         {:else}
           {#each results as item, i (item.url + item.title)}
             <!-- svelte-ignore a11y-click-events-have-key-events a11y-no-static-element-interactions -->
-            <div
+            <button type="button"
               class="cp-item"
               class:active={i === cursor}
               data-idx={i}
@@ -206,7 +206,7 @@ function modKeyLabel(): string {
               <span class="cp-type cp-type-{item.type}">{TYPE_LABEL[item.type]}</span>
               <span class="cp-title">{item.title}</span>
               {#if item.meta}<span class="cp-meta">{item.meta}</span>{/if}
-            </div>
+            </button>
           {/each}
         {/if}
       </div>
@@ -214,51 +214,13 @@ function modKeyLabel(): string {
       <div class="cp-footer">
         <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
         <span><kbd>↵</kbd> 打开</span>
-        <span><kbd>/</kbd> 唤起</span>
+        <span><kbd>/</kbd> 打开</span>
         <span class="cp-count">{results.length} 项</span>
       </div>
-    </div>
-  </div>
+  </Modal>
 {/if}
 
 <style>
-  .cp-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding-top: 12vh;
-    background: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(3px);
-    animation: cp-fade 0.14s ease;
-  }
-
-  .cp-panel {
-    width: min(640px, 92vw);
-    background: var(--card-bg);
-    /*
-     * 设了背景就必须设配套的前景色。本主题没有通用文字色变量
-     * （靠 Tailwind 类逐元素设），所以这里显式给出亮暗两套 ——
-     * 漏掉的话面板在深色模式下会继承默认黑字，糊在深色底上。
-     */
-    color: rgba(0, 0, 0, 0.85);
-    border: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
-    border-radius: 0.75rem;
-    overflow: hidden;
-    box-shadow:
-      0 20px 60px rgba(0, 0, 0, 0.35),
-      0 0 0 1px color-mix(in oklab, var(--primary) 12%, transparent),
-      0 0 40px -12px color-mix(in oklab, var(--primary) 55%, transparent);
-    font-family: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    animation: cp-pop 0.16s cubic-bezier(0.22, 0.9, 0.3, 1);
-  }
-
-  :global(.dark) .cp-panel {
-    color: rgba(255, 255, 255, 0.88);
-  }
-
   .cp-input-row {
     display: flex;
     align-items: center;
@@ -275,23 +237,16 @@ function modKeyLabel(): string {
   }
 
   .cp-input {
+    min-width:0;
     flex: 1;
     background: none;
     border: none;
     outline: none;
     font: inherit;
-    font-size: 0.95rem;
+    font-size: 16px;
     color: inherit;
   }
   .cp-input::placeholder { opacity: 0.4; }
-
-  .cp-esc {
-    font-size: 0.65rem;
-    padding: 0.15rem 0.4rem;
-    border-radius: 0.25rem;
-    border: 1px solid var(--line-divider);
-    opacity: 0.6;
-  }
 
   .cp-list {
     max-height: 46vh;
@@ -300,6 +255,7 @@ function modKeyLabel(): string {
   }
 
   .cp-item {
+    width:100%; min-height:44px; text-align:left;
     display: flex;
     align-items: center;
     gap: 0.7rem;
@@ -414,7 +370,7 @@ function modKeyLabel(): string {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cp-backdrop, .cp-panel, .cp-hint { animation: none; }
+    .cp-hint { animation: none; }
     .cp-prompt, .cp-hint-dot { animation: none; }
   }
 </style>

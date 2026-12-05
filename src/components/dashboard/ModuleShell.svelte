@@ -383,4 +383,10 @@ $: showTopbar = Boolean(badge) || editing || collapsed;
     .module, .module::before, .module::after,
     .caret, .icon-btn, .seg-btn, .expand { transition: none; }
   }
+  @media(max-width:600px) {
+    .module:not(.bare) { flex-direction:column; padding:.9rem; gap:.65rem; border:1px solid var(--surface-edge); border-radius:.85rem; background:var(--card-bg); }
+    .spine {flex-direction:row; align-items:center; padding:0 0 .5rem; border-right:0; border-bottom:1px solid var(--line-divider);}
+    .heading {writing-mode:horizontal-tb; font:650 1rem/1.35 var(--font-display); letter-spacing:.025em; color:var(--btn-content);}
+    .topbar {flex-wrap:wrap;}
+  }
 </style>

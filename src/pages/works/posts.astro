@@ -28,7 +28,7 @@ const postsForArchive = sortedPostsList.map((post) => ({
 <MainGridLayout title={i18n(I18nKey.archive)}>
     <!-- @ts-ignore -->
     <MicroNewsAnnouncement client:load />
-    <SectionHeader art={coverArt} title="文章归档" icon="material-symbols:article-outline-rounded" parent={{name:"作品集",path:"/works/"}} description={`共 ${sortedPostsList.length} 篇，按发表时间排列。`} />
+    <SectionHeader art={coverArt} title="文章归档" icon="material-symbols:article-outline-rounded" parent={{name:"作品集",path:"/works/"}} description={`${sortedPostsList.length} 篇文章`} />
     <ArchivePanel tags={[]} categories={[]} sortedPosts={postsForArchive} client:load></ArchivePanel>
 
     <SubscribeCard class="mt-4 onload-animation" />

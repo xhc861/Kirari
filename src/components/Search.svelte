@@ -233,7 +233,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
     {#if !keyword.trim() && history.length > 0}
         <div class="search-aux">
             <div class="search-aux-head">
-                <span>最近搜过</span>
+                <span>最近搜索</span>
                 <button type="button" class="search-clear" on:click={clearHistory}>清空</button>
             </div>
             <div class="search-history">
@@ -251,8 +251,8 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
         <div class="search-aux" role="status">搜索暂时无法使用。<button class="search-chip" on:click={() => updateQuery(keyword)}>重试</button></div>
     {:else if searched && keyword.trim() && result.length === 0}
         <div class="search-aux search-empty">
-            <div class="search-empty-title">没找到「{keyword}」相关的内容</div>
-            <div class="search-empty-hint">换个说法试试，或者去归档里翻翻。</div>
+            <div class="search-empty-title">没有找到「{keyword}」</div>
+            <div class="search-empty-hint"><a href={url("/works/posts/")}>查看文章归档</a></div>
         </div>
     {/if}
 

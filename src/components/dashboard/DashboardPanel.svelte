@@ -279,7 +279,7 @@ onDestroy(() => observer?.disconnect());
 
   {#if editing}
     <p class="tidy-hint">
-      拖动 ⠿ 或用 ↑↓ 调顺序，窄 / 半 / 通栏 调宽度，▾ 收起不常看的。改动只存在这台设备上。
+      拖动或用箭头排序，也可调整宽度、收起栏目。设置保存在本机。
     </p>
   {/if}
 

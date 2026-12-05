@@ -19,7 +19,7 @@ const dispatch = createEventDispatcher<{ summary: string }>();
 /** 摘要给最新一篇的时间：折叠着也知道这站最近有没有动静 */
 $: dispatch(
 	"summary",
-	posts.length ? relativeDay(new Date(posts[0].published)) : "还没有",
+	posts.length ? relativeDay(new Date(posts[0].published)) : "暂无",
 );
 
 function chars(n: number): string {
@@ -48,7 +48,7 @@ function chars(n: number): string {
     {/each}
   </ul>
 {:else}
-  <p class="empty">还没有文章。写下第一篇，这里就会有东西了。</p>
+  <p class="empty">暂无文章。</p>
 {/if}
 
 <style>

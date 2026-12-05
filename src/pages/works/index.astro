@@ -23,7 +23,7 @@ const scores = await getSortedScores();
 const sections = [
 	{
 		name: "文章",
-		desc: "教程、实践记录与随笔",
+		desc: "教程与随笔",
 		href: "/works/posts/",
 		icon: "material-symbols:article-outline-rounded",
 		art: writingArt,
@@ -77,7 +77,7 @@ const sections = [
                         ))}
                     </ul>
                 ) : (
-                    <p class="text-50 text-sm">还没有内容。</p>
+                    <p class="text-50 text-sm">暂无作品。</p>
                 )}
 
                 <a class="work-more" href={url(s.href)}>

@@ -25,27 +25,23 @@ const feedUrl = url("/rss.xml");
                 <circle cx="5" cy="19" r="1" fill="currentColor"></circle>
             </svg>
         </span>
-        <h2 class="sub-title">想收到新文章？</h2>
+        <h2 class="sub-title">订阅文章</h2>
     </div>
 
     <p class="sub-desc">
-        这个博客提供 RSS 全文订阅 —— 用阅读器订阅之后，新文章会自己送到你面前，
-        不用记得回来看，也不需要留邮箱、不用注册任何东西。
+        用 RSS 阅读器收取新文章。
     </p>
 
     <div class="sub-actions">
         <a href={feedUrl} class="btn-regular px-4 py-2 rounded-lg text-sm font-medium" target="_blank" rel="noopener">
-            复制订阅地址
+            打开订阅源
         </a>
         <button type="button" class="sub-copy btn-card px-4 py-2 rounded-lg text-sm font-medium border border-[var(--line-divider)]" data-feed={feedUrl}>
-            <span class="sub-copy-label">一键复制</span>
+            <span class="sub-copy-label">复制地址</span>
         </button>
     </div>
 
-    <p class="sub-hint">
-        没用过 RSS 阅读器？常见的有 Feedly、Inoreader、NetNewsWire，
-        把上面的地址粘进去就行。
-    </p>
+
 </div>
 
 <style>
@@ -95,7 +91,7 @@ const feedUrl = url("/rss.xml");
           if (label) label.textContent = feed;
         }
         setTimeout(() => {
-          if (label) label.textContent = "一键复制";
+          if (label) label.textContent = "复制地址";
         }, 2200);
       });
     }

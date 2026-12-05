@@ -64,11 +64,11 @@ onMount(() => {
 });
 </script>
 
-<div class="fixed top-4 right-4 z-[9999] pointer-events-none space-y-3">
+<div class="notify-stack fixed top-4 right-4 z-[9999] pointer-events-none space-y-3">
 	{#each notifications as notification (notification.id)}
 		<div
 			class="pointer-events-auto animate-in fade-in slide-in-from-right-4 duration-300 flex items-start gap-3 p-4 rounded-lg border-l-4 shadow-lg {typeStyles[notification.type]}"
-			role="alert"
+			role={notification.type === "error" ? "alert" : "status"}
 		>
 			<Icon icon={typeIcons[notification.type]} class="text-xl shrink-0 mt-0.5" />
 			<div class="flex-1">
@@ -79,13 +79,17 @@ onMount(() => {
 				class="shrink-0 text-lg hover:opacity-70 transition-opacity"
 				aria-label="关闭通知"
 			>
-				<Icon icon="fa6-solid:xmark" />
+				<span aria-hidden="true">×</span>
 			</button>
 		</div>
 	{/each}
 </div>
 
 <style>
+    .notify-stack {max-width:min(25rem,calc(100vw - 2rem)); overflow-wrap:anywhere;}
+    .notify-stack button {min-height:44px; min-width:44px; align-self:center;}
+    @media(prefers-reduced-motion:reduce) { .notify-stack :global(.animate-in) {animation:none;} }
+
 	@keyframes slideInFromRight {
 		from {
 			transform: translateX(100%);

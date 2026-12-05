@@ -49,7 +49,7 @@ const mainPanelTop = siteConfig.banner.enable
 
 <!-- Navbar -->
 <slot slot="head" name="head"></slot>
-<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
+<div id="top-row" class="inset-x-0 top-0 z-50 pointer-events-none absolute transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" class:list={[""]}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
         <Navbar></Navbar>
     </div>
@@ -67,10 +67,10 @@ const mainPanelTop = siteConfig.banner.enable
 </div>}
 
 <!-- Main content -->
-<div id="page-grid-position" class="absolute w-full z-30 pointer-events-none" style={`--page-grid-top: ${mainPanelTop}`}>
+<div id="page-grid-position" class="relative w-full z-30 pointer-events-none" style={`--page-grid-top: ${mainPanelTop}`}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
-        <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
+        <div id="main-grid" class="relative transition duration-700 w-full left-0 right-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
     mx-auto gap-4 px-3 md:px-4"
         >
             {siteConfig.banner.enable && <div class="banner-signature"><div class="signature-paper"><h1>{siteConfig.title}</h1><p>{siteConfig.subtitle}</p></div></div>}
@@ -95,13 +95,11 @@ const mainPanelTop = siteConfig.banner.enable
                     <!-- the overflow-hidden here prevent long text break the layout-->
                     <!-- make id different from windows.swup global property -->
                     <slot></slot>
-                    <div class="footer col-span-full onload-animation hidden lg:block">
-                        <Footer></Footer>
-                    </div>
+
                 </div>
             </main>
 
-            <div class="footer col-span-full onload-animation block lg:hidden">
+            <div class="footer col-span-full onload-animation">
                 <Footer></Footer>
             </div>
         </div>
@@ -111,7 +109,7 @@ const mainPanelTop = siteConfig.banner.enable
 </div>
 
 <!-- The things that should be under the banner, only the TOC for now -->
-<div class="absolute w-full z-0 hidden 2xl:block">
+<div class="absolute top-0 w-full z-0 hidden 2xl:block">
     <div class="relative max-w-[var(--page-width)] mx-auto">
         <!-- TOC component -->
         {siteConfig.toc.enable && <div id="toc-wrapper" class:list={["hidden lg:block transition absolute top-0 -right-[var(--toc-width)] w-[var(--toc-width)] items-center",
@@ -133,9 +131,12 @@ const mainPanelTop = siteConfig.banner.enable
 </Layout>
 
 <style>
-    #page-grid-position { top:var(--page-grid-top); }
+    #page-grid-position { padding-top:var(--page-grid-top); }
+    @media(min-width:1024px) {
+        :global(body.enable-banner.lg\:is-home) #page-grid-position { padding-top:calc(var(--page-grid-top) + var(--banner-height-extend)); }
+    }
     @media(max-width:767px) {
-        :global(body.enable-banner:not(.lg\:is-home)) #page-grid-position { top:8.8rem; }
+        :global(body.enable-banner:not(.lg\:is-home)) #page-grid-position { padding-top:8.8rem; }
         :global(body.enable-banner:not(.lg\:is-home)) #banner-wrapper { top:0 !important; height:11.5rem; }
         :global(body.enable-banner:not(.lg\:is-home)) #banner-wrapper :global(#banner) { height:100%; translate:none; }
     }

@@ -19,20 +19,20 @@ const recent = (await getSortedPosts()).slice(0, 3);
         </div>
 
         <h1 class="page-heading font-bold text-90 text-center mb-3">
-            这里没有东西
+            找不到这个页面
         </h1>
         <p class="text-75 text-center max-w-md mx-auto mb-8">
-            链接可能写错了，或者这篇内容已经被移走。总之不是你的问题。
+            地址可能有误，或页面已移走。
         </p>
 
         <div class="flex flex-wrap gap-3 justify-center mb-10">
             <a href={url('/')} class="btn-regular px-5 py-2.5 rounded-lg font-medium">回首页</a>
-            <a href={url('/works/posts/')} class="btn-card px-5 py-2.5 rounded-lg font-medium border border-[var(--line-divider)]">翻作品集</a>
+            <a href={url('/works/posts/')} class="btn-card px-5 py-2.5 rounded-lg font-medium border border-[var(--line-divider)]">文章归档</a>
         </div>
 
         {recent.length > 0 && (
             <div class="recent-block">
-                <div class="text-50 text-sm mb-3 text-center">要不看看这几篇</div>
+                <div class="text-50 text-sm mb-3 text-center">最近的文章</div>
                 <div class="flex flex-col gap-2">
                     {recent.map((post) => (
                         <a href={getPostUrlBySlug(post.id)}

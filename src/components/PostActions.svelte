@@ -226,7 +226,6 @@ onDestroy(() => {
     this={ShareModal}
     bind:show={showShareModal}
     {title}
-    {slug}
     {published}
     {words}
     {minutes}

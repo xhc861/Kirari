@@ -56,11 +56,11 @@ async function findAnswer() {
 			answer = data.data;
 			asked = q;
 		} else {
-			error = data.msg || "没能拿到答案";
+			error = data.msg || "暂时无法取回答案";
 		}
 	} catch (e) {
 		if ((e as Error)?.name === "AbortError") return;
-		error = "网络没通，待会儿再试";
+		error = "连接失败，请稍后再试";
 		console.error("[OracleModule] 请求失败:", e);
 	} finally {
 		loading = false;
@@ -88,7 +88,7 @@ onDestroy(() => controller?.abort());
     <input
       type="text"
       class="field"
-      placeholder="心里想着一件事…"
+      placeholder="写下你的问题"
       bind:value={question}
       on:keydown={handleKeydown}
       disabled={loading}
@@ -117,10 +117,9 @@ onDestroy(() => controller?.abort());
       {#if answer.title_en}
         <div class="en">{answer.title_en}</div>
       {/if}
-      <button type="button" class="again" on:click={reset}>再问一件事</button>
+      <button type="button" class="again" on:click={reset}>再问一次</button>
     </div>
-  {:else if !error && !loading}
-    <p class="hint">书不解释，只回应。</p>
+
   {/if}
 </div>
 

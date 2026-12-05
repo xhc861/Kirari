@@ -23,7 +23,7 @@ $: dispatch(
 	"summary",
 	stats && stats.summary.posts > 0
 		? `${stats.summary.posts} 篇 · ${chars(stats.summary.chars)}`
-		: "还没有",
+		: "暂无",
 );
 </script>
 
@@ -41,7 +41,7 @@ $: dispatch(
     tags={stats.tags}
   />
 {:else}
-  <p class="empty">还没有文章，写第一篇之后这里就会有东西了。</p>
+  <p class="empty">暂无写作记录。</p>
 {/if}
 
 <style>

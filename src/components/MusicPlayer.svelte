@@ -94,7 +94,7 @@ async function togglePlay() {
 		await audio.play();
 	} catch {
 		// 多数是自动播放被拦截，或音频地址无效
-		errorMsg = "播放被浏览器拦截，再点一次试试";
+		errorMsg = "暂时无法播放，请重试";
 	}
 }
 
@@ -297,7 +297,7 @@ onDestroy(() => {
         {#if errorMsg}
           <span class="mini-error">{errorMsg}</span>
         {:else}
-          {currentSong?.artist || "点这里打开播放器"}
+          {currentSong?.artist || "打开播放器"}
         {/if}
       </div>
     </div>
