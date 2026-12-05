@@ -63,7 +63,7 @@ function closeAnnouncement() {
 
 {#if visible && config && config.enable}
     <div class="announcement-wrapper mb-4">
-        <div class="announcement-container rounded-[var(--radius-large)] shadow-lg overflow-hidden border-2 border-[oklch(0.75_0.1_var(--hue))]">
+        <div class="announcement-container rounded-[var(--radius-large)] overflow-hidden">
             <div class="announcement-content p-4 md:p-5 flex items-start gap-3 md:gap-4">
                 {#if config.icon}
                     <div class="announcement-icon shrink-0 mt-0.5">
@@ -107,7 +107,7 @@ function closeAnnouncement() {
                         class:normal-text={!config.critical}
                         aria-label="关闭公告"
                     >
-                        <Icon icon="fa6-solid:xmark" class="text-xl" />
+                        <span aria-hidden="true">×</span>
                     </button>
                 {/if}
             </div>
@@ -133,26 +133,12 @@ function closeAnnouncement() {
 
     .announcement-container {
         position: relative;
-        background: oklch(0.95 0.02 var(--hue));
+        background: var(--card-bg);
+        border: 1px solid var(--surface-edge);
+        border-inline-start: .25rem solid var(--btn-content);
     }
-
-    :global(.dark) .announcement-container {
-        background: oklch(0.25 0.03 var(--hue));
-    }
-
-    .announcement-container::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 3px;
-        background: linear-gradient(90deg, 
-            oklch(0.7_0.12_var(--hue)) 0%, 
-            oklch(0.75_0.14_var(--hue)) 50%, 
-            oklch(0.7_0.12_var(--hue)) 100%
-        );
-    }
+    .announcement-close { min-width:2.5rem; min-height:2.5rem; font-size:1.35rem; line-height:1; }
+    @media (prefers-reduced-motion: reduce) { .announcement-wrapper { animation:none; } }
 
     .announcement-close:hover {
         transform: scale(1.1);
@@ -182,11 +168,11 @@ function closeAnnouncement() {
 
     /* 链接颜色 */
     .normal-link {
-        color: oklch(0.75 0.14 var(--hue));
+        color: var(--btn-content);
     }
 
     .normal-link:hover {
-        color: oklch(0.8 0.16 var(--hue));
+        text-decoration: underline;
     }
 
     .critical-link {

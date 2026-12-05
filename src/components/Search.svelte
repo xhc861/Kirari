@@ -1,7 +1,8 @@
 <script lang="ts">
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import Icon from "@iconify/svelte";
+import Icon, { type IconifyIcon } from "@iconify/svelte";
+export let searchIcon: IconifyIcon;
 import { url } from "@utils/url-utils";
 import { onMount, tick } from "svelte";
 import type { Pagefind, SearchResult } from "@/global";
@@ -173,7 +174,7 @@ onMount(() => {
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
-    <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
+    <Icon icon={searchIcon} class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
     <input id="desktop-search-input" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} value={keyword}
            on:input={(e) => updateQuery(e.currentTarget.value)} on:focus={() => open = Boolean(keyword.trim()) || history.length > 0}
            class="transition-all pl-10 text-sm bg-transparent outline-0
@@ -184,7 +185,7 @@ onMount(() => {
 <!-- toggle btn for phone/tablet view -->
 <button on:click={togglePanel} aria-label={i18n(I18nKey.search)} aria-controls="search-panel" aria-expanded={open} id="search-switch"
         class="btn-plain scale-animation lg:hidden! rounded-lg w-11 h-11 active:scale-90">
-    <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+    <Icon icon={searchIcon} class="text-[1.25rem]"></Icon>
 </button>
 
 <!-- search panel -->
@@ -196,7 +197,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
-        <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
+        <Icon icon={searchIcon} class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
         <input aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:this={mobileInput} value={keyword}
                on:input={(e) => updateQuery(e.currentTarget.value, true)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
