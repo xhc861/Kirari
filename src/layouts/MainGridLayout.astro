@@ -67,7 +67,7 @@ const mainPanelTop = siteConfig.banner.enable
 </div>}
 
 <!-- Main content -->
-<div class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>
+<div id="page-grid-position" class="absolute w-full z-30 pointer-events-none" style={`--page-grid-top: ${mainPanelTop}`}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
         <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
@@ -133,6 +133,12 @@ const mainPanelTop = siteConfig.banner.enable
 </Layout>
 
 <style>
+    #page-grid-position { top:var(--page-grid-top); }
+    @media(max-width:767px) {
+        :global(body.enable-banner:not(.lg\:is-home)) #page-grid-position { top:8.8rem; }
+        :global(body.enable-banner:not(.lg\:is-home)) #banner-wrapper { top:0 !important; height:11.5rem; }
+        :global(body.enable-banner:not(.lg\:is-home)) #banner { height:100%; translate:none; }
+    }
     #banner-wrapper::after {
         content: ""; pointer-events: none; position: absolute; inset: 0;
         background: linear-gradient(90deg, rgba(9,29,51,.35), transparent 64%);

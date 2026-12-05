@@ -48,6 +48,19 @@ let isSearching = false;
 let failed = false;
 let open = false;
 let mobileInput: HTMLInputElement;
+let panel: HTMLDivElement;
+
+function fitMobilePanel() {
+    if (!panel || !mobileInput?.offsetWidth) return;
+    const viewport = window.visualViewport;
+    const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    panel.style.setProperty("--search-space", Math.max(0, bottom - panel.getBoundingClientRect().top - 12) + "px");
+}
+
+function closeMobileSearch() {
+    open = false;
+    document.getElementById("search-switch")?.focus({ preventScroll: true });
+}
 let timer: ReturnType<typeof setTimeout>;
 let request = 0;
 let pagefind: Promise<Pagefind> | undefined;
@@ -121,7 +134,8 @@ async function togglePanel() {
 	open = !open;
 	if (open) {
 		await tick();
-		mobileInput.focus();
+		mobileInput.focus({preventScroll: true});
+		fitMobilePanel();
 	}
 }
 
@@ -152,7 +166,13 @@ function excerptParts(excerpt: string) {
 
 onMount(() => {
 	loadHistory();
-	return () => {
+    const viewport = window.visualViewport;
+    viewport?.addEventListener("resize", fitMobilePanel);
+    document.addEventListener("swup:page:view", closeAfterNavigation);
+    function closeAfterNavigation() { open = false; }
+    return () => {
+        viewport?.removeEventListener("resize", fitMobilePanel);
+        document.removeEventListener("swup:page:view", closeAfterNavigation);
 		clearTimeout(timer);
 		request++;
 	};
@@ -189,20 +209,24 @@ onMount(() => {
 </button>
 
 <!-- search panel -->
-<div id="search-panel" inert={!open} class:float-panel-closed={!open} class="float-panel search-panel absolute md:w-[30rem]
+<div id="search-panel" bind:this={panel} inert={!open} class:float-panel-closed={!open} class="float-panel search-panel absolute md:w-[30rem]
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
 
     <!-- search bar inside panel for phone/tablet -->
+    <div class="mobile-query lg:hidden">
     <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon={searchIcon} class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:this={mobileInput} value={keyword}
+        <input aria-label={i18n(I18nKey.search)} type="search" enterkeyhint="search" placeholder={i18n(I18nKey.search)} bind:this={mobileInput} value={keyword}
                on:input={(e) => updateQuery(e.currentTarget.value, true)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                w-full text-black/75 dark:text-white/75"
         >
+    </div>
+
+    <button class="search-cancel" type="button" on:click={closeMobileSearch}>取消</button>
     </div>
 
     <!-- 空输入时给出搜索历史 -->
@@ -248,6 +272,14 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
 </div>
 
 <style>
+  @media (max-width:1023px) {
+    .mobile-query { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; align-items:center; }
+    #search-bar-inside { height:44px; }
+    #search-bar-inside input { font-size:16px; }
+    .search-cancel { min-width:44px; min-height:44px; color:var(--btn-content); }
+    #search-panel { max-height:min(var(--search-space,100dvh),calc(100dvh - 5.5rem)) !important; overscroll-behavior:contain; }
+    .search-chip, .search-clear { min-height:44px; }
+  }
   input:focus {
     outline: 0;
   }

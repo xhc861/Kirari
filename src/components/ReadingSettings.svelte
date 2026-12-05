@@ -1,11 +1,10 @@
 <script lang="ts">
-import { onDestroy, onMount } from "svelte";
+import { onMount } from "svelte";
 
 let fontSize = 16;
 let lineHeight = 1.75;
 let fontFamily = "default";
-let showSettings = false;
-let settingsElement: HTMLDivElement;
+let settingsElement: HTMLDialogElement;
 
 // 无障碍阅读功能
 let accessibilityMode = false;
@@ -41,7 +40,7 @@ const fontOptions = [
 	},
 ];
 
-onMount(() => {
+function loadSettings() {
 	const savedFontSize = localStorage.getItem("readingFontSize");
 	const savedLineHeight = localStorage.getItem("readingLineHeight");
 	const savedFontFamily = localStorage.getItem("readingFontFamily");
@@ -61,7 +60,8 @@ onMount(() => {
 	if (accessibilityMode) applyAccessibilityMode();
 	if (highContrast) applyHighContrast();
 	if (focusMode) applyFocusMode();
-});
+}
+onMount(loadSettings);
 
 function applySettings() {
 	const content = document.querySelector(".markdown-content");
@@ -118,14 +118,9 @@ function resetSettings() {
 	applySettings();
 }
 
-function toggleSettings() {
-	showSettings = !showSettings;
-}
-
-function handleKeydown(event: KeyboardEvent) {
-	if (event.key === "Escape" && showSettings) {
-		toggleSettings();
-	}
+function openSettings() {
+    loadSettings();
+    settingsElement.showModal();
 }
 
 // 无障碍阅读功能
@@ -198,25 +193,10 @@ function removeFocusMode() {
 	}
 }
 
-// 当设置面板显示时，将其移动到 body 并锁定滚动
-$: if (showSettings && settingsElement) {
-	document.body.appendChild(settingsElement);
-	document.body.style.overflow = "hidden";
-} else if (!showSettings && typeof document !== "undefined") {
-	document.body.style.overflow = "";
-}
-
-onDestroy(() => {
-	if (typeof document !== "undefined") {
-		document.body.style.overflow = "";
-	}
-});
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
-
 <div class="reading-settings">
-  <button class="settings-toggle" on:click={toggleSettings} aria-label="阅读设置" type="button">
+  <button class="settings-toggle" on:click={openSettings} aria-haspopup="dialog" aria-label="阅读设置" type="button">
     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3"></circle>
       <path d="M12 1v6m0 6v6m5.2-13.2l-4.2 4.2m0 6l4.2 4.2M23 12h-6m-6 0H1m18.2-5.2l-4.2 4.2m0 6l4.2 4.2"></path>
@@ -225,36 +205,34 @@ onDestroy(() => {
   </button>
 </div>
 
-{#if showSettings}
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div 
-    bind:this={settingsElement}
-    class="settings-root"
-    on:click={toggleSettings}
-  >
-    <div class="settings-content" on:click|stopPropagation>
+<dialog bind:this={settingsElement} class="settings-root" aria-label="阅读设置"
+    on:click|self={() => settingsElement.close()}>
+    <div class="settings-content">
+      <header class="settings-head">
+        <strong>阅读设置</strong>
+        <button on:click={() => settingsElement.close()} type="button">完成</button>
+      </header>
       <div class="setting-group">
         <label>字体大小</label>
         <div class="control-group">
-          <button on:click={decreaseFontSize} disabled={fontSize <= 12} type="button">-</button>
+          <button aria-label="减小字号" on:click={decreaseFontSize} disabled={fontSize <= 12} type="button">-</button>
           <span class="value">{fontSize}px</span>
-          <button on:click={increaseFontSize} disabled={fontSize >= 24} type="button">+</button>
+          <button aria-label="增大字号" on:click={increaseFontSize} disabled={fontSize >= 24} type="button">+</button>
         </div>
       </div>
       
       <div class="setting-group">
         <label>行距</label>
         <div class="control-group">
-          <button on:click={decreaseLineHeight} disabled={lineHeight <= 1.25} type="button">-</button>
+          <button aria-label="减小行距" on:click={decreaseLineHeight} disabled={lineHeight <= 1.25} type="button">-</button>
           <span class="value">{lineHeight.toFixed(2)}</span>
-          <button on:click={increaseLineHeight} disabled={lineHeight >= 2.5} type="button">+</button>
+          <button aria-label="增大行距" on:click={increaseLineHeight} disabled={lineHeight >= 2.5} type="button">+</button>
         </div>
       </div>
       
       <div class="setting-group">
         <label>字体</label>
-        <select bind:value={fontFamily} on:change={applySettings} class="font-select">
+        <select aria-label="字体" bind:value={fontFamily} on:change={applySettings} class="font-select">
           {#each fontOptions as option}
             <option value={option.value}>{option.label}</option>
           {/each}
@@ -310,8 +288,7 @@ onDestroy(() => {
       
       <button class="reset-btn" on:click={resetSettings} type="button">重置设置</button>
     </div>
-  </div>
-{/if}
+</dialog>
 
 <style>
   .reading-settings {
@@ -344,61 +321,26 @@ onDestroy(() => {
   }
   
   .settings-root {
-    /* 完全脱离文档流 */
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 999999 !important;
-    
-    /* 背景和模糊 */
-    background: rgba(0, 0, 0, 0.3) !important;
-    backdrop-filter: blur(12px) !important;
-    -webkit-backdrop-filter: blur(12px) !important;
-    
-    /* 居中布局 */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 1rem !important;
-    
-    /* 动画 */
-    animation: fadeIn 0.2s ease-out !important;
+    position:fixed; inset:0; width:100%; max-width:none; height:100%; height:100dvh;
+    max-height:none; margin:0; padding:.75rem; border:0; background:transparent; color:inherit;
   }
-  
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  
+  .settings-root[open] { display:grid; place-items:center; }
+  .settings-root::backdrop { background:rgba(12,20,30,.55); }
+  :global(html:has(.settings-root[open])) { overflow:hidden; }
   .settings-content {
-    background: var(--card-bg);
-    border: 1px solid var(--line-divider);
-    border-radius: 0.75rem;
-    padding: 1.5rem;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-    min-width: 280px;
-    animation: slideDown 0.2s ease-out;
+    width:min(100%,24rem); max-height:100%; overflow-y:auto; overscroll-behavior:contain;
+    background:var(--card-bg); color:inherit; border:1px solid var(--surface-edge);
+    border-radius:var(--radius-large); padding:0 1.25rem 1.25rem; box-shadow:0 10px 40px #10182833;
   }
-  
-  @keyframes slideDown {
-    from {
-      opacity: 0;
-      transform: scale(0.95) translateY(-10px);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1) translateY(0);
-    }
+  .settings-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; position:sticky; top:0; z-index:1; background:var(--card-bg); border-bottom:1px solid var(--line-divider); margin-bottom:1rem; }
+  .settings-head button { color:var(--btn-content); min-width:44px; min-height:44px; }
+  @media(max-width:767px) {
+    .settings-root { padding-bottom:max(.75rem, env(safe-area-inset-bottom)); }
+    .control-group button, .accessibility-btn, .reset-btn, .font-select { min-height:44px; }
+    .control-group button { min-width:44px; }
+    .font-select { font-size:16px; }
   }
-  
+
   .setting-group {
     margin-bottom: 1rem;
   }

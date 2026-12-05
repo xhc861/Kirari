@@ -30,21 +30,7 @@
   
   const VERSION = '1.0.0';
   
-  onMount(() => {
-    loadSettings();
-    
-    // 监听导航栏按钮点击
-    const settingsBtn = document.getElementById('effects-settings-switch');
-    if (settingsBtn) {
-      settingsBtn.addEventListener('click', togglePanel);
-    }
-    
-    return () => {
-      if (settingsBtn) {
-        settingsBtn.removeEventListener('click', togglePanel);
-      }
-    };
-  });
+  onMount(loadSettings);
   
   function loadSettings() {
     const saved = localStorage.getItem('effectsSettings');
@@ -111,13 +97,6 @@
     saveSettings();
   }
   
-  function togglePanel() {
-    const panel = document.getElementById('settings-panel');
-    if (panel) {
-      panel.classList.toggle('float-panel-closed');
-    }
-  }
-  
   function addSong() {
     if (newSongTitle.trim() && newSongArtist.trim() && newSongSrc.trim()) {
       musicPlaylist = [...musicPlaylist, {
@@ -161,19 +140,11 @@
     }
   }
   
-  function handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      const panel = document.getElementById('settings-panel');
-      if (panel && !panel.classList.contains('float-panel-closed')) {
-        panel.classList.add('float-panel-closed');
-      }
-    }
-  }
 </script>
 
-<svelte:window on:keydown={handleKeydown} />
 
-<div id="settings-panel" class="float-panel float-panel-closed absolute transition-all w-full max-w-[420px] right-4 px-4 py-4 top-[5.25rem]">
+
+<div id="settings-panel" tabindex="-1" inert aria-label="界面设置" role="region" class="float-panel float-panel-closed absolute transition-all w-full max-w-[420px] right-4 px-4 py-4 top-[5.25rem]">
       <h3>设置</h3>
       
       <!-- 选项卡 -->

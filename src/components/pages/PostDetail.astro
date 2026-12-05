@@ -48,6 +48,9 @@ const ogImage =
 		? path.posix.join("content/posts/", getDir(entry.id), cover)
 		: cover;
 
+const firstDepth = Math.min(...headings.map(heading => heading.depth));
+const contents = headings.filter(heading => heading.depth < firstDepth + siteConfig.toc.depth);
+
 const relatedPosts = await getRelatedPosts(entry);
 const seriesPosts = await getSeriesPosts(entry.data.series);
 
@@ -124,10 +127,17 @@ const jsonLd = {
             </div>
 
             <!-- 文章顶部操作按钮 -->
-            <div class="flex flex-wrap gap-3 items-center mb-6 onload-animation">
+            <div class="article-tools flex flex-wrap gap-3 items-center mb-6 onload-animation">
                 <PostActions client:load slug={entry.id} title={entry.data.title} published={entry.data.published} words={remarkPluginFrontmatter.words} minutes={remarkPluginFrontmatter.minutes} />
                 <ReadingSettings client:load />
             </div>
+
+            {siteConfig.toc.enable && contents.length > 0 && <details class="mobile-contents">
+                <summary>文章目录</summary>
+                <nav aria-label="文章目录">
+                    {contents.map(heading => <a href={`#${heading.slug}`} style={`--indent:${heading.depth - firstDepth}`}>{heading.text.replace(/#$/, "")}</a>)}
+                </nav>
+            </details>}
 
             <!-- 系列导航（frontmatter 写了 series 时显示） -->
             <SeriesNav series={entry.data.series} posts={seriesPosts} currentId={entry.id} />
@@ -151,7 +161,7 @@ const jsonLd = {
             {licenseConfig.enable && <License title={entry.data.title} slug={entry.id} pubDate={entry.data.published} class="mb-6 rounded-xl license-container onload-animation"></License>}
 
             <!-- 文章底部操作按钮 -->
-            <div class="flex flex-wrap gap-3 items-center mb-6 onload-animation">
+            <div class="article-tools flex flex-wrap gap-3 items-center mb-6 onload-animation">
                 <PostActions client:load slug={entry.id} title={entry.data.title} published={entry.data.published} words={remarkPluginFrontmatter.words} minutes={remarkPluginFrontmatter.minutes} />
                 <ReadingSettings client:load />
             </div>
@@ -203,3 +213,22 @@ const jsonLd = {
     /* 隐私模式下写不进去，忽略即可 */
   }
 </script>
+
+<style>
+    .mobile-contents { margin:0 0 1.15rem; border-block:1px solid var(--line-divider); }
+    .mobile-contents summary { padding:.75rem .3rem; min-height:44px; cursor:pointer; font-weight:600; color:var(--btn-content); }
+    .mobile-contents nav { max-height:40dvh; overflow:auto; overscroll-behavior:contain; padding-bottom:.4rem; }
+    .mobile-contents a { display:flex; align-items:center; min-height:44px; padding:.45rem .65rem; padding-left:calc(.65rem + var(--indent)*.85rem); overflow-wrap:anywhere; }
+    .mobile-contents a:hover, .mobile-contents a:focus-visible {background:var(--btn-regular-bg); }
+    @media(min-width:1536px) { .mobile-contents {display:none;} }
+    @media(max-width:767px) {
+        #post-container { padding-inline:clamp(1rem,4vw,1.5rem); }
+        .article-tools { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
+        .article-tools :global(.post-actions), .article-tools :global(.reading-settings) {display:contents;}
+        .article-tools :global(button:is(.action-btn,.settings-toggle)) { min-width:0; min-height:48px; padding:.45rem .1rem; flex-direction:column; justify-content:center; gap:.2rem; font-size:.85rem; }
+    }
+    @media(max-width:767px) and (hover:none) and (pointer:coarse) {
+        .article-tools { grid-template-columns:repeat(4,minmax(0,1fr)); }
+        .article-tools :global(.tool-btn) {display:none;}
+    }
+</style>
