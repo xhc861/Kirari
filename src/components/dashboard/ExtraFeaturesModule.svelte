@@ -1,4 +1,5 @@
 <script lang="ts">
+import { onDestroy } from "svelte";
 import Modal from "../Modal.svelte";
 
 interface LotteryResponse {
@@ -44,6 +45,16 @@ let englishError = "";
 let showEnglishModal = false;
 
 let audioPlaying = false;
+let pronunciation: HTMLAudioElement | undefined;
+function stopAudio() {
+    if (pronunciation) {
+        pronunciation.onended = pronunciation.onerror = null;
+        pronunciation.pause();
+        pronunciation = undefined;
+    }
+    audioPlaying = false;
+}
+onDestroy(stopAudio);
 async function drawLottery() {
 	// 确保在客户端执行
 	if (typeof window === "undefined") return;
@@ -101,6 +112,7 @@ function closeLotteryModal() {
 }
 
 function closeEnglishModal() {
+    stopAudio();
 	showEnglishModal = false;
 }
 
@@ -112,6 +124,7 @@ function playPronunciation(url: string, type: "uk" | "us") {
 
 	audioPlaying = true;
 	const audio = new Audio(url);
+    pronunciation = audio;
 
 	audio.onended = () => {
 		audioPlaying = false;
