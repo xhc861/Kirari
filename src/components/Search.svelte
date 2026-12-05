@@ -340,6 +340,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
   @media (prefers-reduced-motion: reduce) {
     .search-chip { transition: none; }
   }
+  .search-panel.float-panel-closed { display:none; }
   .search-panel {
     max-height: calc(100vh - 100px);
     overflow-y: auto;

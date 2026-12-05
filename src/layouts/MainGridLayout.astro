@@ -137,7 +137,7 @@ const mainPanelTop = siteConfig.banner.enable
     @media(max-width:767px) {
         :global(body.enable-banner:not(.lg\:is-home)) #page-grid-position { top:8.8rem; }
         :global(body.enable-banner:not(.lg\:is-home)) #banner-wrapper { top:0 !important; height:11.5rem; }
-        :global(body.enable-banner:not(.lg\:is-home)) #banner { height:100%; translate:none; }
+        :global(body.enable-banner:not(.lg\:is-home)) #banner-wrapper :global(#banner) { height:100%; translate:none; }
     }
     #banner-wrapper::after {
         content: ""; pointer-events: none; position: absolute; inset: 0;
