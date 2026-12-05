@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { profileConfig, siteConfig } from "../../config";
 import { type NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 
@@ -9,7 +10,7 @@ interface Props {
 
 const links = Astro.props.links;
 ---
-<div id="nav-menu-panel" class:list={["float-panel float-panel-closed absolute transition-all fixed right-4 px-2 py-2"]}>
+<nav id="nav-menu-panel" aria-label="站点导航" inert class="float-panel float-panel-closed absolute right-4 px-2 py-2">
     {links.map((link) => (
         <div class="navbar-link-mobile" data-link-url={link.url}>
             <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
@@ -51,7 +52,25 @@ const links = Astro.props.links;
             ))}
         </div>
     ))}
-</div>
+    <div class="menu-contacts">
+        {profileConfig.links.filter(link => link.url.startsWith("/webpage/")).map(link =>
+            <a href={url(link.url)} data-no-swup><Icon name={link.icon} />{link.url.endsWith("/mail.html") ? "邮箱" : link.name}</a>
+        )}
+    </div>
+    <div class="menu-settings md:hidden">
+        {!siteConfig.themeColor.fixed && <button type="button" data-nav-panel aria-controls="display-setting" aria-expanded="false"><Icon name="material-symbols:palette-outline" />主题色</button>}
+        <button type="button" data-nav-panel aria-controls="settings-panel" aria-expanded="false"><Icon name="material-symbols:settings-outline" />界面设置</button>
+    </div>
+</nav>
+<style>
+    #nav-menu-panel { width:min(21rem,calc(100vw - 2rem)); max-height:calc(100dvh - 6rem); overflow-y:auto; overscroll-behavior:contain; }
+    .navbar-link-mobile a { min-height:44px; padding-right:.8rem; }
+    .menu-contacts, .menu-settings { display:flex; gap:.4rem; padding:.4rem .2rem 0; border-top:1px solid var(--line-divider); }
+    .menu-contacts:empty { display:none; }
+    .menu-settings { border-top:0; }
+    .menu-contacts a, .menu-settings button { flex:1; display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:44px; color:var(--btn-content); border-radius:.6rem; background:var(--btn-regular-bg); }
+    @media(min-width:768px) { .menu-settings {display:none;} }
+</style>
 
 <script>
 import { NAV_KEY_FALLBACKS } from '../../utils/navbar-utils';

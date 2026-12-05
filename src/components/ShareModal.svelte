@@ -115,7 +115,7 @@ onDestroy(() => {
         <div class="airline-info">
           <div class="airline-name">分享文章</div>
         </div>
-        <button class="close-btn" on:click={close} type="button">×</button>
+        <button class="close-btn" aria-label="关闭分享" on:click={close} type="button">×</button>
       </div>
       
       <!-- 机票主体 -->
@@ -640,11 +640,14 @@ onDestroy(() => {
   
   @media (max-width: 768px) {
     .modal-root {
-      padding: 0.5rem !important;
+      height:100dvh !important;
+      padding:0.5rem 0.5rem max(.5rem,env(safe-area-inset-bottom)) !important;
     }
     
     .modal-content {
-      max-height: 95vh;
+      max-height:calc(100dvh - 1rem - env(safe-area-inset-bottom));
+      overflow-y:auto;
+      overscroll-behavior:contain;
     }
     
     .ticket-body {
