@@ -203,7 +203,9 @@ class TableOfContents extends HTMLElement {
     connectedCallback() {
         // wait for the onload animation to finish, which makes the `getBoundingClientRect` return correct values
         const element = document.querySelector('.prose');
-        if (element) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.init();
+        } else if (element) {
             element.addEventListener('animationend', () => {
                 this.init();
             }, { once: true });

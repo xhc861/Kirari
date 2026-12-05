@@ -169,6 +169,7 @@ $: dayPercentText = `今天过了 ${Math.round(dayProgress)}%`;
   }
 
   .greet {
+    font-family:var(--font-display);
     flex-shrink: 0;
     font-size: clamp(2rem, 5.5vw, 3.25rem);
     font-weight: 700;

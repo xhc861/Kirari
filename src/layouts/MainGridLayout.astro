@@ -70,9 +70,10 @@ const mainPanelTop = siteConfig.banner.enable
 <div class="absolute w-full z-30 pointer-events-none" style={`top: ${mainPanelTop}`}>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
-        <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[17.5rem_auto] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
-    mx-auto gap-4 px-0 md:px-4"
+        <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
+    mx-auto gap-4 px-3 md:px-4"
         >
+            {siteConfig.banner.enable && <div class="banner-signature"><h1>{siteConfig.title}</h1><p>{siteConfig.subtitle}</p></div>}
             <!-- Banner image credit -->
             {hasBannerCredit && <a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label="Visit image source"
                                    class:list={["group onload-animation transition-all absolute flex justify-center items-center rounded-full " +
@@ -87,20 +88,20 @@ const mainPanelTop = siteConfig.banner.enable
             </a>}
 
 
-            <SideBar class="mb-4 row-start-2 row-end-3 col-span-2 lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
+            <SideBar class="mb-4 row-start-2 row-end-3 col-span-full lg:row-start-1 lg:row-end-2 lg:col-span-1 lg:max-w-[17.5rem] onload-animation" headings={headings}></SideBar>
 
-            <main id="swup-container" class="transition-swup-fade col-span-2 lg:col-span-1 overflow-hidden">
+            <main id="swup-container" class="transition-swup-fade col-span-full lg:col-span-1 overflow-hidden">
                 <div id="content-wrapper" class="onload-animation">
                     <!-- the overflow-hidden here prevent long text break the layout-->
                     <!-- make id different from windows.swup global property -->
                     <slot></slot>
-                    <div class="footer col-span-2 onload-animation hidden lg:block">
+                    <div class="footer col-span-full onload-animation hidden lg:block">
                         <Footer></Footer>
                     </div>
                 </div>
             </main>
 
-            <div class="footer col-span-2 onload-animation block lg:hidden">
+            <div class="footer col-span-full onload-animation block lg:hidden">
                 <Footer></Footer>
             </div>
         </div>
@@ -130,3 +131,19 @@ const mainPanelTop = siteConfig.banner.enable
     </div>
 </div>
 </Layout>
+
+<style>
+    #banner-wrapper::after {
+        content: ""; pointer-events: none; position: absolute; inset: 0;
+        background: linear-gradient(90deg, rgba(9,29,51,.35), transparent 64%);
+    }
+    .banner-signature { display:none; }
+    :global(body.lg\:is-home) .banner-signature {
+        display:block; position:absolute; bottom:100%; left:clamp(1.25rem,4vw,3.75rem);
+        max-width:calc(100% - 9rem); padding-bottom: clamp(1rem,4vh,3rem);
+        color:white; text-shadow:0 2px 14px #102538cc; pointer-events:none;
+    }
+    .banner-signature h1 { font: italic 600 clamp(2rem,5.8vw,5.5rem)/1.04 var(--font-display); letter-spacing:-.05em; }
+    .banner-signature p { margin-top:.55rem; font-size:clamp(.83rem,1.25vw,1.05rem); letter-spacing:.12em; }
+    @media (max-height: 600px) and (max-width: 1023px) { :global(body.lg\:is-home) .banner-signature { display:none; } }
+</style>

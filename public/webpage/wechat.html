@@ -1,99 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>微信扫码添加</title>
-  <style>
-    html, body {
-      margin: 0;
-      height: 100%;
-      font-family: "Microsoft YaHei", sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      transition: background 2s ease;
-    }
-
-    .card {
-      background: rgba(255, 255, 255, 0.85);
-      padding: 15px 30px;
-      border-radius: 20px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-      margin-bottom: 20px;
-      text-align: center;
-      font-size: 18px;
-      font-weight: 500;
-      color: #333;
-      backdrop-filter: blur(8px);
-    }
-
-    .qrcode {
-      width: 250px;
-      height: 250px;
-      border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
-    .qrcode:hover {
-      transform: scale(1.05);
-    }
-
-    .button {
-      margin-top: 30px;
-      padding: 10px 24px;
-      background: rgba(255,255,255,0.85);
-      border: none;
-      border-radius: 10px;
-      font-size: 16px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    }
-
-    .button:hover {
-      background: rgba(255,255,255,1);
-      transform: scale(1.05);
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>微信联系 · xhc861</title>
+  <link rel="icon" href="../favicon/fav00.ico">
+  <script src="contact.js"></script>
+  <link rel="stylesheet" href="contact.css">
 </head>
 <body>
-  <div class="card">欢迎添加 <strong>xhc861</strong> 的微信！</div>
-  <img src="mingqr.png" alt="微信二维码" class="qrcode">
-  <button class="button" onclick="window.close()">关闭本页</button>
-
-  <script>
-    // 生成柔和的随机颜色
-    function randomColor() {
-      const r = Math.floor(Math.random() * 156 + 100);
-      const g = Math.floor(Math.random() * 156 + 100);
-      const b = Math.floor(Math.random() * 156 + 100);
-      return `rgb(${r}, ${g}, ${b})`;
-    }
-
-    // 设置随机渐变背景
-    let angle = 135;
-    function setGradient() {
-      const color1 = randomColor();
-      const color2 = randomColor();
-      document.body.style.background = `linear-gradient(${angle}deg, ${color1}, ${color2})`;
-    }
-
-    setGradient();
-    // 每 5 秒自动平滑切换渐变
-    setInterval(setGradient, 5000);
-
-    // 根据鼠标位置动态调整渐变角度
-    document.addEventListener("mousemove", e => {
-      const x = e.clientX / window.innerWidth;
-      const y = e.clientY / window.innerHeight;
-      angle = Math.floor(x * 360);
-      document.body.style.background = document.body.style.background.replace(/linear-gradient\(\d+deg/, `linear-gradient(${angle}deg`);
-    });
-  </script>
+  <div class="wrap">
+    <header class="top"><a class="brand" href="../">xhc861’s Blog</a><a class="back" href="../">← 返回博客</a></header>
+    <main class="postcard">
+      <div class="cover">
+        <div class="stamp" aria-hidden="true"><img src="../assets/avatar.jpg" alt="" width="313" height="313"></div>
+        <div><h1>微信联系</h1><p>打开微信扫一扫，或保存二维码后在微信中识别。</p></div>
+        <nav class="channels" aria-label="联系方式"><a href="mail.html">邮箱</a><a href="wechat.html" aria-current="page">微信</a></nav>
+      </div>
+      <div class="details">
+        <section><h2>xhc861 的微信二维码</h2><img class="qr" src="mingqr.png" width="1118" height="1039" alt="添加 xhc861 为微信好友的二维码"></section>
+      </div>
+    </main>
+  </div>
 </body>
 </html>

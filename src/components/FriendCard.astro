@@ -17,10 +17,7 @@ const { name, desc, avatar, url, pin = false, dead = false } = Astro.props;
 	target="_blank"
 	rel="noopener noreferrer"
 	data-friend-url={url}
-	class:list={{ "friend-dead": dead }}
-	class={`friend-card group relative overflow-hidden rounded-xl transition-all duration-300 ${
-		pin ? "" : ""
-	}`}
+	class:list={["friend-card card-base group relative overflow-hidden", { "friend-dead": dead }]}
 >
 	<!-- 背景渐变效果 -->
 	<div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-transparent dark:from-blue-950/30 dark:to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -66,24 +63,6 @@ const { name, desc, avatar, url, pin = false, dead = false } = Astro.props;
 </a>
 
 <style>
-	.friend-card {
-		background: linear-gradient(135deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 100%);
-		backdrop-filter: blur(10px);
-		border: 1px solid rgba(255, 255, 255, 0.3);
-		min-height: 100px;
-	}
-
-	:global(.dark) .friend-card {
-		background: linear-gradient(135deg, rgba(31, 41, 55, 0.8) 0%, rgba(31, 41, 55, 0.6) 100%);
-		border-color: rgba(75, 85, 99, 0.3);
-	}
-
-	.friend-card:hover {
-		transform: translateY(-4px);
-		box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-	}
-
-	:global(.dark) .friend-card:hover {
-		box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
-	}
+    .friend-card { background: var(--card-bg); border: 1px solid var(--surface-edge); border-radius: var(--radius-large); min-height:6rem; transition:border-color .18s; }
+    .friend-card:hover { border-color:var(--primary); }
 </style>
