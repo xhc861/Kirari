@@ -151,8 +151,8 @@ onMount(async () => {
 								type: "linear",
 								x: 0, y: 0, x2: 0, y2: 1,
 								colorStops: [
-									{ offset: 0, color: `${primary}55` },
-									{ offset: 1, color: `${primary}00` },
+									{ offset: 0, color: "rgba(13, 148, 136, .34)" },
+									{ offset: 1, color: "rgba(13, 148, 136, 0)" },
 								],
 							},
 						},
