@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { getPostUrlBySlug } from "@utils/url-utils";
+import { getPostUrlBySlug, url } from "@utils/url-utils";
 import AnnouncementWrapper from "./AnnouncementWrapper.astro";
 import EmptyState from "./misc/EmptyState.astro";
 import PostCard from "./PostCard.astro";
@@ -10,6 +10,7 @@ const { page } = Astro.props;
 let delay = 0;
 const interval = 50;
 ---
+<div class="home-feed">
 <!-- 公告组件 - 仅在第一页显示 -->
 {page.currentPage === 1 && <AnnouncementWrapper />}
 
@@ -23,7 +24,11 @@ const interval = 50;
     </div>
 )}
 
-<div class="flex flex-col gap-4 mb-4">
+{page.data.length > 0 && <header class="feed-head">
+    <h2>{page.currentPage === 1 ? "最新文章" : "往期文章"}</h2>
+    <a href={url("/works/posts/")}>文章归档 <span aria-hidden="true">↗</span></a>
+</header>}
+<div class="post-stack flex flex-col gap-4 mb-4">
     {page.data.map((entry: CollectionEntry<"posts">) => (
         <PostCard
                 entry={entry}
@@ -41,3 +46,13 @@ const interval = 50;
         ></PostCard>
     ))}
 </div>
+</div>
+<style>
+    .home-feed {display:flex; flex-direction:column;}
+    .home-feed :global(.announcement-wrapper) {order:2;}
+    .home-feed :global(.announcement-wrapper:has(.critical-text)) {order:-1;}
+    .feed-head {display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.5rem .9rem; border-top:3px solid var(--btn-content); border-bottom:1px solid var(--surface-edge); margin-bottom:.75rem; background:var(--card-bg); border-radius:.45rem .45rem 0 0;}
+    .feed-head h2 {font:650 clamp(1.45rem,2.6vw,2rem)/1.3 var(--font-display);}
+    .feed-head a {display:inline-flex; align-items:center; gap:.4rem; min-height:44px; color:var(--btn-content); font-weight:650;}
+    .post-stack :global(.post-card:first-of-type) {border-inline-start:4px solid var(--btn-content);}
+</style>

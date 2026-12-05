@@ -7,6 +7,7 @@
  *
  * 数量与最近条目都在构建期算好，页面没有任何运行时请求。
  */
+import SectionHeader from "@components/SectionHeader.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
 import { getSortedPostsList, getSortedScores } from "@utils/content-utils";
@@ -19,7 +20,7 @@ const scores = await getSortedScores();
 const sections = [
 	{
 		name: "文章",
-		desc: "写下来的东西：教程、记录、观点",
+		desc: "教程、实践记录与随笔",
 		href: "/works/posts/",
 		icon: "material-symbols:article-outline-rounded",
 		count: posts.length,
@@ -32,7 +33,7 @@ const sections = [
 	},
 	{
 		name: "谱曲",
-		desc: "写出来的东西：原创与改编",
+		desc: "原创与改编乐谱",
 		href: "/works/scores/",
 		icon: "material-symbols:music-note-outline-rounded",
 		count: scores.length,
@@ -47,17 +48,14 @@ const sections = [
 ---
 
 <MainGridLayout title="作品集" description="文章与谱曲">
-    <div class="card-base px-6 md:px-9 py-6 mb-4 onload-animation">
-        <h1 class="page-heading font-bold text-90 mb-2">作品集</h1>
-        <p class="text-75 text-sm">写下来的和写出来的，都在这里。</p>
-    </div>
+    <SectionHeader title="作品集" icon="material-symbols:folder-open-outline-rounded" description={`${posts.length} 篇文章 · ${scores.length} 首谱曲`} />
 
     <div class="works-grid onload-animation">
         {sections.map((s) => (
-            <a href={url(s.href)} class="card-base work-card px-6 py-6">
+            <section class="card-base work-card">
                 <div class="flex items-center gap-3 mb-1">
                     <Icon name={s.icon} class="text-[1.6rem] text-[var(--primary)]" />
-                    <h2 class="text-xl font-bold text-90">{s.name}</h2>
+                    <h2><a href={url(s.href)}>{s.name}</a></h2>
                     <span class="work-count">{s.count} {s.unit}</span>
                 </div>
                 <p class="text-75 text-sm mb-4">{s.desc}</p>
@@ -67,7 +65,7 @@ const sections = [
                         {s.recent.map((r) => (
                             <li>
                                 <span class="work-recent-date">{r.date}</span>
-                                <span class="work-recent-title">{r.title}</span>
+                                <a class="work-recent-title" href={url(r.href)}>{r.title}</a>
                             </li>
                         ))}
                     </ul>
@@ -75,11 +73,11 @@ const sections = [
                     <p class="text-50 text-sm">还没有内容。</p>
                 )}
 
-                <div class="work-more">
-                    进入{s.name}
+                <a class="work-more" href={url(s.href)}>
+                    {s.name === "文章" ? "查看文章归档" : "查看谱曲目录"}
                     <Icon name="material-symbols:chevron-right-rounded" class="text-[1.1rem]" />
-                </div>
-            </a>
+                </a>
+            </section>
         ))}
     </div>
 </MainGridLayout>
@@ -95,6 +93,11 @@ const sections = [
         .works-grid { grid-template-columns: 1fr 1fr; }
     }
 
+    .work-card { padding:clamp(1.3rem,3vw,2rem); border-top:4px solid var(--btn-content); }
+    .work-card + .work-card {border-top-color:var(--postmark);}
+    .work-card h2 {font:650 1.7rem/1.4 var(--font-display);}
+    .work-card :is(h2 a,.work-recent-title):hover {color:var(--btn-content);text-decoration:underline;}
+    .work-recent-title { padding-block:.4rem; }
     .work-card {
         display: flex;
         flex-direction: column;

@@ -106,6 +106,12 @@ $: dayPercentText = `今天过了 ${Math.round(dayProgress)}%`;
     padding: 0.75rem 0 0;
   }
 
+  .dash-header { isolation:isolate; overflow:hidden; padding:clamp(1rem,3vw,2rem); border-radius:var(--radius-large); background:var(--cover-ink); border-bottom:4px solid transparent; border-image:var(--airmail-edge) 1; }
+  .dash-header .greet,.dash-header .clock,.dash-header .date,.dash-header .lunar {color:var(--cover-text);}
+  .dash-header .unit.sec,.dash-header .meter-label {color:#bedcf0;}
+  .dash-header .meter {background-image:repeating-linear-gradient(90deg,#ffffff36 0 5px,transparent 5px 8px);}
+  .dash-header .glow {opacity:.65;}
+
   /*
    * 随时段变化的一层柔光。脱离了卡片之后它可以铺得更开、更淡 ——
    * 不同时间来看，展板顶部的色温不一样。是氛围，不是装饰。

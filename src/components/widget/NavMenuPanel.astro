@@ -8,111 +8,64 @@ interface Props {
 	links: NavBarLink[];
 }
 
-const links = Astro.props.links;
+const { links } = Astro.props;
+const groups = [
+    { id:"browse", title:"浏览内容" },
+    { id:"community", title:"关于与外站" },
+].map(group => ({
+    ...group,
+    links:links.filter(link => (link.group ?? (link.external ? "community" : "browse")) === group.id),
+}));
+const channels = profileConfig.links.filter(link => link.url.startsWith("/webpage/"));
 ---
-<nav id="nav-menu-panel" aria-label="站点导航" inert class="float-panel float-panel-closed absolute right-4 px-2 py-2">
-    {links.map((link) => (
-        <div class="navbar-link-mobile" data-link-url={link.url}>
-            <a href={link.external ? link.url : url(link.url)} class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8
-                hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
-            "
-               target={link.external ? "_blank" : null}
-            >
-                <div class="transition text-black/75 dark:text-white/75 font-bold group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
-                    {link.name}
-                </div>
-                {!link.external && <Icon name="material-symbols:chevron-right-rounded"
-                      class="transition text-[1.25rem] text-[var(--primary)]"
-                >
-                </Icon>}
-                {link.external && <Icon name="fa6-solid:arrow-up-right-from-square"
-                      class="transition text-[0.75rem] text-black/25 dark:text-white/25 -translate-x-1"
-                >
-                </Icon>}
-            </a>
-
-            {/*
-              移动端不做悬停下拉，二级项直接缩进平铺列出来 —— 触屏上多一层
-              展开手势只会更难点中，而这里总共就两项。
-            */}
-            {link.children?.map((child) => (
-                <a href={child.external ? child.url : url(child.url)} class="group flex justify-between items-center py-1.5 pl-7 pr-1 rounded-lg gap-8
-                    hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition
-                "
-                   target={child.external ? "_blank" : null}
-                >
-                    <div class="transition text-black/60 dark:text-white/60 text-sm font-medium group-hover:text-[var(--primary)] group-active:text-[var(--primary)]">
-                        {child.name}
-                    </div>
-                    <Icon name="material-symbols:chevron-right-rounded"
-                          class="transition text-[1rem] text-[var(--primary)]/60"
-                    >
-                    </Icon>
+<nav id="nav-menu-panel" aria-label="站点导航" inert class="float-panel float-panel-closed absolute right-4">
+    <header class="index-head">
+        <div><Icon name="material-symbols:explore-outline-rounded" aria-hidden="true" /><strong>站点导航</strong></div>
+        <button type="button" aria-label="关闭导航" data-nav-close>×</button>
+    </header>
+    <div class="index-body">
+        {groups.filter(group => group.links.length).map(group => <section>
+            <h2>{group.title}</h2>
+            {group.links.map(link => <div data-link-url={link.url} class="index-entry">
+                <a href={link.external ? link.url : url(link.url)} target={link.external ? "_blank" : undefined} rel={link.external ? "noopener" : undefined}>
+                    <Icon aria-hidden="true" name={link.icon || (link.external ? "material-symbols:open-in-new-rounded" : "material-symbols:link-rounded")} />
+                    <span>{link.name}</span>
                 </a>
-            ))}
-        </div>
-    ))}
-    <div class="menu-contacts">
-        {profileConfig.links.filter(link => link.url.startsWith("/webpage/")).map(link =>
-            <a href={url(link.url)} data-no-swup><Icon name={link.icon} />{link.url.endsWith("/mail.html") ? "邮箱" : link.name}</a>
-        )}
+                {link.children?.length && <div class="sub-links">
+                    {link.children.map(child => <a href={child.external ? child.url : url(child.url)} target={child.external ? "_blank" : undefined} rel={child.external ? "noopener" : undefined}>{child.name}</a>)}
+                </div>}
+            </div>)}
+        </section>)}
     </div>
-    <div class="menu-settings md:hidden">
+    {channels.length > 0 && <section class="index-contact">
+        <h2>联系作者</h2>
+        <div>{channels.map(link => <a href={url(link.url)} data-no-swup><Icon name={link.icon} aria-hidden="true" />{link.url.endsWith("/mail.html") ? "邮箱" : link.name}</a>)}</div>
+    </section>}
+    <footer class="index-tools">
         {!siteConfig.themeColor.fixed && <button type="button" data-nav-panel aria-controls="display-setting" aria-expanded="false"><Icon name="material-symbols:palette-outline" />主题色</button>}
         <button type="button" data-nav-panel aria-controls="settings-panel" aria-expanded="false"><Icon name="material-symbols:settings-outline" />界面设置</button>
-    </div>
+    </footer>
 </nav>
 <style>
-    #nav-menu-panel { width:min(21rem,calc(100vw - 2rem)); max-height:calc(100dvh - 6rem); overflow-y:auto; overscroll-behavior:contain; }
-    .navbar-link-mobile a { min-height:44px; padding-right:.8rem; }
-    .menu-contacts, .menu-settings { display:flex; gap:.4rem; padding:.4rem .2rem 0; border-top:1px solid var(--line-divider); }
-    .menu-contacts:empty { display:none; }
-    .menu-settings { border-top:0; }
-    .menu-contacts a, .menu-settings button { flex:1; display:flex; align-items:center; justify-content:center; gap:.5rem; min-height:44px; color:var(--btn-content); border-radius:.6rem; background:var(--btn-regular-bg); }
-    @media(min-width:768px) { .menu-settings {display:none;} }
+    #nav-menu-panel { width:min(34rem,calc(100vw - 2rem)); max-height:calc(100dvh - 6rem); overflow-y:auto; overscroll-behavior:contain; background:var(--card-bg); box-shadow:0 15px 45px -12px #15283c55; }
+    .index-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem 1.15rem .75rem; background:var(--cover-ink); color:var(--cover-text); border-bottom:4px solid transparent; border-image:var(--airmail-edge) 1; }
+    .index-head div, .index-entry a, .index-tools button, .index-contact a { display:flex; align-items:center; gap:.6rem; }
+    .index-head strong { font:600 1.55rem/1.15 var(--font-display); letter-spacing:.015em; }
+    .index-head div svg { font-size:1.45rem; color:#c8dfed; }
+    .index-head button { min-width:44px; min-height:44px; border-radius:50%; font-size:1.65rem; }
+    .index-head button:hover { background:#ffffff20; }
+    .index-body {display:grid; grid-template-columns:1fr 1fr; padding:1rem; gap:.9rem; }
+    .index-body section + section { border-inline-start:1px solid var(--line-divider); padding-inline-start:.9rem; }
+    h2 { color:var(--text-secondary); font-size:.83rem; font-weight:650; letter-spacing:.06em; }
+    .index-body h2 { padding:0 .45rem .4rem; }
+    .index-entry a, .index-tools button, .index-contact a { min-height:44px; border-radius:.5rem; padding:.4rem .55rem; font-weight:600; }
+    .index-entry a svg,.index-contact a svg,.index-tools svg { color:var(--btn-content); font-size:1.15em; flex:none; }
+    .index-entry a:hover,.index-tools button:hover, .index-entry a[aria-current="page"] { background:var(--btn-regular-bg); color:var(--btn-content); }
+    .sub-links { margin-inline-start:1rem; padding-inline-start:.5rem; border-inline-start:1px solid var(--surface-edge); }
+    .sub-links a { font-size:.92rem; }
+    .index-contact,.index-tools { display:flex; align-items:center; gap:.7rem; flex-wrap:wrap; padding:.55rem 1.3rem; border-top:1px solid var(--line-divider); }
+    .index-contact div { display:flex; flex:1; gap:.5rem; }
+    .index-contact a { justify-content:center; flex:1; color:var(--btn-content); background:var(--btn-regular-bg); }
+    .index-tools { padding-block:.25rem; justify-content:flex-end; background:var(--page-bg); }
+    @media(max-width:400px) { .index-body { padding:.8rem .65rem; gap:.55rem; } .index-body section + section {padding-inline-start:.55rem;} }
 </style>
-
-<script>
-import { NAV_KEY_FALLBACKS } from '../../utils/navbar-utils';
-
-function applyNavbarSettingsMobile() {
-    const saved = localStorage.getItem('effectsSettings');
-    if (saved) {
-        try {
-            const settings = JSON.parse(saved);
-            if (settings.navbarLinks) {
-                const links = document.querySelectorAll('.navbar-link-mobile');
-                links.forEach(link => {
-const raw = link.getAttribute('data-link-url') || '';
-/*
- * 只处理内部链接，外部链接（如 GitHub）不受设置控制。
- * 判断依据从「元素上有没有 target」改成看 URL 本身 —— 现在带下拉的项
- * 外层是个 div，target 挂在里面的 <a> 上，靠属性判断会漏。
- */
-if (raw && !/^https?:\/\//.test(raw)) {
-    /*
-     * 用链接自带的 data-link-url 派生键来匹配，而不是拿 URL 猜关键词。
-     * 之前是一串 if (url.includes('archive')) 的硬编码，每加一个导航项
-     * 就要同步改这里，漏一处就失效 —— 加「统计」时就漏过。
-     */
-    const key = raw.replace(/^\/+|\/+$/g, '').split('/')[0] || 'home';
-    const fallbackKey = NAV_KEY_FALLBACKS[key];
-    const visible = settings.navbarLinks[key]
-        ?? (fallbackKey ? settings.navbarLinks[fallbackKey] : undefined)
-        ?? true;
-    (link as HTMLElement).style.display = visible ? '' : 'none';
-}
-});
-            }
-        } catch (e) {
-            console.error('Failed to apply navbar settings (mobile):', e);
-        }
-    }
-}
-
-// 应用设置
-applyNavbarSettingsMobile();
-
-// 监听设置变化
-window.addEventListener('effectsSettingsChanged', applyNavbarSettingsMobile);
-</script>

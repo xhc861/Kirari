@@ -700,4 +700,7 @@ onDestroy(() => {
       flex-wrap: wrap;
     }
   }
+  @media(prefers-reduced-motion:reduce) {
+    .modal-root,.modal-content { animation:none !important; }
+  }
 </style>

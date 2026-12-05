@@ -3,6 +3,7 @@ import { i18n } from "@i18n/translation";
 import FriendCard from "../components/FriendCard.astro";
 import { externalSites, friends } from "../friends";
 import I18nKey from "../i18n/i18nKey";
+import SectionHeader from "@components/SectionHeader.astro";
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 
 // 分离置顶和非置顶友链
@@ -26,14 +27,7 @@ const sortedFriends = [...pinnedFriends, ...shuffledNonPinnedFriends];
 >
 	<div class="space-y-8">
 		<!-- 标题部分 -->
-		<header class="card-base px-6 md:px-9 py-6 space-y-2">
-			<h1 class="page-heading font-bold text-gray-900 dark:text-gray-100">
-				{i18n(I18nKey.friends)}
-			</h1>
-			<p class="text-lg text-gray-600 dark:text-gray-400">
-				一群志同道合的朋友，一起分享知识和经验
-			</p>
-		</header>
+		<SectionHeader title="友链与外站" icon="material-symbols:link-rounded" description={`${sortedFriends.length} 位朋友 · ${externalSites.length} 个推荐站点`} />
 
 		<!-- 友链卡片网格 -->
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">

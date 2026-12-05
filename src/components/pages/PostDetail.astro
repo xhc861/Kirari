@@ -215,6 +215,8 @@ const jsonLd = {
 </script>
 
 <style>
+    #post-container { border-top:4px solid var(--cover-ink); }
+    #post-container::after { content:""; position:absolute; top:0; right:0; width:5.25rem; height:4px; background:var(--airmail-edge); }
     .mobile-contents { margin:0 0 1.15rem; border-block:1px solid var(--line-divider); }
     .mobile-contents summary { padding:.75rem .3rem; min-height:44px; cursor:pointer; font-weight:600; color:var(--btn-content); }
     .mobile-contents nav { max-height:40dvh; overflow:auto; overscroll-behavior:contain; padding-bottom:.4rem; }

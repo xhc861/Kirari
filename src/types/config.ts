@@ -66,6 +66,8 @@ export enum LinkPreset {
 }
 
 export type NavBarLink = {
+    icon?: string;
+    group?: "browse" | "community";
 	name: string;
 	url: string;
 	external?: boolean;

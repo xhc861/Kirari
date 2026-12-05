@@ -73,7 +73,7 @@ const mainPanelTop = siteConfig.banner.enable
         <div id="main-grid" class="transition duration-700 w-full left-0 right-0 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[16rem_minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:grid-rows-[auto]
     mx-auto gap-4 px-3 md:px-4"
         >
-            {siteConfig.banner.enable && <div class="banner-signature"><h1>{siteConfig.title}</h1><p>{siteConfig.subtitle}</p></div>}
+            {siteConfig.banner.enable && <div class="banner-signature"><div class="signature-paper"><h1>{siteConfig.title}</h1><p>{siteConfig.subtitle}</p></div></div>}
             <!-- Banner image credit -->
             {hasBannerCredit && <a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label="Visit image source"
                                    class:list={["group onload-animation transition-all absolute flex justify-center items-center rounded-full " +
@@ -149,7 +149,9 @@ const mainPanelTop = siteConfig.banner.enable
         max-width:calc(100% - 9rem); padding-bottom: clamp(1rem,4vh,3rem);
         color:white; text-shadow:0 2px 14px #102538cc; pointer-events:none;
     }
-    .banner-signature h1 { font: italic 600 clamp(2rem,5.8vw,5.5rem)/1.04 var(--font-display); letter-spacing:-.05em; }
+    .signature-paper { position:relative; width:fit-content; padding:.65rem clamp(.9rem,2.5vw,2rem) .85rem; border-inline-start:.35rem solid var(--postmark); box-shadow:0 6px 22px #14293640; background:#fcf5e6; color:var(--cover-ink); text-shadow:none; }
+    .signature-paper::after { content:""; position:absolute; inset:auto 0 0; height:3px; background:var(--airmail-edge); }
+    .banner-signature h1 { font: italic 600 clamp(1.7rem,5.5vw,5rem)/1.04 var(--font-display); letter-spacing:-.05em; }
     .banner-signature p { margin-top:.55rem; font-size:clamp(.83rem,1.25vw,1.05rem); letter-spacing:.12em; }
     @media (max-height: 600px) and (max-width: 1023px) { :global(body.lg\:is-home) .banner-signature { display:none; } }
 </style>
