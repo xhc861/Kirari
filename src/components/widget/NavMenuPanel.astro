@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
-import { profileConfig, siteConfig } from "../../config";
+import { getContactChannels } from "../../utils/navbar-utils";
+import { siteConfig } from "../../config";
 import { type NavBarLink } from "../../types/config";
 import { url } from "../../utils/url-utils";
 
@@ -16,7 +17,7 @@ const groups = [
     ...group,
     links:links.filter(link => (link.group ?? (link.external ? "community" : "browse")) === group.id),
 }));
-const channels = profileConfig.links.filter(link => link.url.startsWith("/webpage/"));
+const channels = getContactChannels();
 ---
 <nav id="nav-menu-panel" aria-label="站点导航" inert class="float-panel float-panel-closed absolute right-4">
     <header class="index-head">
@@ -39,7 +40,7 @@ const channels = profileConfig.links.filter(link => link.url.startsWith("/webpag
     </div>
     {channels.length > 0 && <section class="index-contact">
         <h2>联系作者</h2>
-        <div>{channels.map(link => <a href={url(link.url)} data-no-swup><Icon name={link.icon} aria-hidden="true" />{link.url.endsWith("/mail.html") ? "邮箱" : link.name}</a>)}</div>
+        <div>{channels.map(link => <a href={url(link.url)} data-no-swup><Icon name={link.icon} aria-hidden="true" />{link.name}</a>)}</div>
     </section>}
     <footer class="index-tools">
         {!siteConfig.themeColor.fixed && <button type="button" data-nav-panel aria-controls="display-setting" aria-expanded="false"><Icon name="material-symbols:palette-outline" />主题色</button>}

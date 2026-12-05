@@ -141,7 +141,7 @@ onMount(() => {
 	window.addEventListener("keydown", onKeydown);
 
 	try {
-		if (!localStorage.getItem("kirari:cp-hinted")) {
+		if (matchMedia("(hover: hover) and (pointer: fine)").matches && !localStorage.getItem("kirari:cp-hinted")) {
 			hintTimer = setTimeout(() => {
 				showHint = true;
 				localStorage.setItem("kirari:cp-hinted", "1");

@@ -5,6 +5,7 @@
  * 一首曲子的关键信息是编制、时长和能不能马上听到，所以列表直接把这些摆出来，
  * 不做成只有标题的清单 —— 否则还得逐个点进去才知道是什么。
  */
+import coverArt from "../../../assets/art/music.webp";
 import SectionHeader from "@components/SectionHeader.astro";
 import MainGridLayout from "@layouts/MainGridLayout.astro";
 import { Icon } from "astro-icon/components";
@@ -16,7 +17,7 @@ const scores = await getSortedScores();
 ---
 
 <MainGridLayout title="谱曲" description="原创与改编的曲子">
-    <SectionHeader title="谱曲" icon="material-symbols:music-note-outline-rounded" parent={{name:"作品集",path:"/works/"}} description={scores.length ? `收录 ${scores.length} 首原创与改编作品。` : "这里将收录原创与改编作品。"} />
+    <SectionHeader art={coverArt} title="谱曲" icon="material-symbols:music-note-outline-rounded" parent={{name:"作品集",path:"/works/"}} description={scores.length ? `收录 ${scores.length} 首原创与改编作品。` : "这里将收录原创与改编作品。"} />
 
     {scores.length > 0 && (
         <div class="card-base px-4 md:px-6 py-4 onload-animation">
