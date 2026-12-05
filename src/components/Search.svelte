@@ -178,7 +178,7 @@ onMount(() => {
     <input id="desktop-search-input" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} value={keyword}
            on:input={(e) => updateQuery(e.currentTarget.value)} on:focus={() => open = Boolean(keyword.trim()) || history.length > 0}
            class="transition-all pl-10 text-sm bg-transparent outline-0
-         h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
+         h-full w-36 focus:w-44 text-black/50 dark:text-white/50"
     >
 </div>
 
