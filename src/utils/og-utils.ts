@@ -10,7 +10,7 @@
  */
 
 /** src 目录下的图片。与 ImageWrapper 用同一套 glob 解析方式。 */
-const localImages = import.meta.glob<ImageMetadata>("../**", {
+const localImages = import.meta.glob<ImageMetadata>("../**/*.{avif,gif,jpeg,jpg,png,svg,tif,tiff,webp,AVIF,GIF,JPEG,JPG,PNG,SVG,TIF,TIFF,WEBP}", {
 	import: "default",
 });
 

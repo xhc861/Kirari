@@ -7,25 +7,29 @@ let glossary: Record<
 > = {};
 let currentTooltip: HTMLElement | null = null;
 
-onMount(async () => {
-	// 加载知识库
-	try {
-		const response = await fetch("/glossary.json", { cache: "no-store" });
-		const data = await response.json();
-		glossary = data.keywords;
-
-		// 等待 DOM 完全加载后再处理
-		setTimeout(() => {
-			processArticleContent();
-			setupTooltipListeners();
-		}, 100);
-	} catch (error) {
-		console.error("Failed to load glossary:", error);
+onMount(() => {
+	const article = document.querySelector(".markdown-content");
+	if (!article) return;
+	const controller = new AbortController();
+	async function loadGlossary(article: Element) {
+		try {
+			const response = await fetch("/glossary.json", { signal: controller.signal });
+			if (!response.ok) return;
+			const data = await response.json();
+			if (controller.signal.aborted) return;
+			glossary = data.keywords;
+			processArticleContent(article);
+			setupTooltipListeners(article);
+		} catch (error) {
+			if (!controller.signal.aborted) console.error("Failed to load glossary:", error);
+		}
 	}
+	loadGlossary(article);
+	return () => controller.abort();
 });
 
-function setupTooltipListeners() {
-	const highlights = document.querySelectorAll(".keyword-highlight");
+function setupTooltipListeners(article: Element) {
+	const highlights = article.querySelectorAll(".keyword-highlight");
 
 	highlights.forEach((highlight) => {
 		let showTimeout: number | null = null;
@@ -76,7 +80,7 @@ function setupTooltipListeners() {
 	});
 
 	// 为提示框添加事件监听
-	document.querySelectorAll(".tooltip-content").forEach((tooltip) => {
+	article.querySelectorAll(".tooltip-content").forEach((tooltip) => {
 		tooltip.addEventListener("mouseleave", () => {
 			(tooltip as HTMLElement).classList.remove("show");
 			if (currentTooltip === tooltip) {
@@ -134,88 +138,70 @@ function adjustTooltipPosition(tooltip: HTMLElement, target: HTMLElement) {
 	}
 }
 
-function processArticleContent() {
-	const articleContent = document.querySelector(".markdown-content");
+function createHighlight(match: string, keyword: string): HTMLElement {
+	const info = glossary[keyword];
+	const highlight = document.createElement("span");
+	highlight.className = "keyword-highlight";
+	highlight.textContent = match;
 
-	if (!articleContent) {
-		return;
+	const tooltip = document.createElement("span");
+	tooltip.className = "tooltip-content";
+	const title = document.createElement("span");
+	title.className = "tooltip-title";
+	title.textContent = info.title;
+	const description = document.createElement("span");
+	description.className = "tooltip-description";
+	description.textContent = info.description;
+	tooltip.append(title, description);
+
+	if (info.url && URL.canParse(info.url, document.baseURI)) {
+		const url = new URL(info.url, document.baseURI);
+		if (url.protocol === "https:" || url.protocol === "http:") {
+			const link = document.createElement("a");
+			link.href = url.href;
+			link.target = "_blank";
+			link.rel = "noopener noreferrer";
+			link.className = "tooltip-link";
+			link.textContent = "查看更多 →";
+			tooltip.append(link);
+		}
 	}
-
-
-	// 获取所有段落和标题
-	const elements = articleContent.querySelectorAll(
-		"p, h1, h2, h3, h4, h5, h6, li, td, th",
-	);
-
-	elements.forEach((element) => {
-		processElement(element);
-	});
-
+	highlight.append(tooltip);
+	return highlight;
 }
 
-function processElement(element: Element) {
-	// 跳过代码块
-	if (element.closest("pre, code")) return;
-
-	const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
-		acceptNode: (node) => {
-			const parent = node.parentElement;
-			if (!parent) return NodeFilter.FILTER_REJECT;
-
-			// 跳过代码、脚本等
-			if (
-				parent.tagName === "CODE" ||
-				parent.tagName === "PRE" ||
-				parent.tagName === "SCRIPT" ||
-				parent.tagName === "STYLE" ||
-				parent.classList.contains("keyword-highlight")
-			) {
-				return NodeFilter.FILTER_REJECT;
-			}
-
-			return NodeFilter.FILTER_ACCEPT;
-		},
-	});
-
-	const textNodes: Text[] = [];
-	let currentNode = walker.nextNode();
-	while (currentNode) {
-		textNodes.push(currentNode as Text);
-		currentNode = walker.nextNode();
+function processArticleContent(article: Element) {
+	const keywords = Object.keys(glossary).filter(Boolean).sort((a, b) => b.length - a.length);
+	if (!keywords.length) return;
+	const names = new Map(keywords.map((key) => [key.toLowerCase(), key]));
+	const escaped = keywords.map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+	const pattern = new RegExp(escaped.join("|"), "gi");
+	const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
+	const nodes: Text[] = [];
+	while (walker.nextNode()) {
+		const node = walker.currentNode as Text;
+		const parent = node.parentElement;
+		if (parent?.closest("p, h1, h2, h3, h4, h5, h6, li, td, th")
+			&& !parent.closest("a, pre, code, script, style, .keyword-highlight")) {
+			nodes.push(node);
+		}
 	}
 
-	textNodes.forEach((textNode) => {
-		const text = textNode.textContent || "";
-		if (!text.trim()) return;
-
-		let newHTML = text;
-		let hasMatch = false;
-
-		// 按关键字长度排序，优先匹配长关键字
-		const sortedKeywords = Object.keys(glossary).sort(
-			(a, b) => b.length - a.length,
-		);
-
-		sortedKeywords.forEach((keyword) => {
-			const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-			const regex = new RegExp(`(${escapedKeyword})`, "gi");
-
-			if (regex.test(newHTML)) {
-				hasMatch = true;
-				const info = glossary[keyword];
-				newHTML = newHTML.replace(regex, (match) => {
-					const tooltipHtml = `<div class="tooltip-content"><div class="tooltip-title">${info.title}</div><div class="tooltip-description">${info.description}</div>${info.url ? `<a href="${info.url}" target="_blank" rel="noopener noreferrer" class="tooltip-link">查看更多 →</a>` : ""}</div>`;
-					return `<span class="keyword-highlight" data-tooltip="${match}">${match}${tooltipHtml}</span>`;
-				});
-			}
-		});
-
-		if (hasMatch) {
-			const span = document.createElement("span");
-			span.innerHTML = newHTML;
-			textNode.replaceWith(span);
+	for (const node of nodes) {
+		const text = node.data;
+		let offset = 0;
+		const fragment = document.createDocumentFragment();
+		for (const match of text.matchAll(pattern)) {
+			const keyword = names.get(match[0].toLowerCase());
+			if (!keyword) continue;
+			fragment.append(text.slice(offset, match.index), createHighlight(match[0], keyword));
+			offset = match.index + match[0].length;
 		}
-	});
+		if (offset) {
+			fragment.append(text.slice(offset));
+			node.replaceWith(fragment);
+		}
+	}
 }
 </script>
 
@@ -299,6 +285,7 @@ function processElement(element: Element) {
 
   /* 提示框标题 */
   :global(.tooltip-title) {
+    display: block;
     font-weight: 600;
     font-size: 14px;
     margin-bottom: 6px;
@@ -311,6 +298,7 @@ function processElement(element: Element) {
 
   /* 提示框描述 */
   :global(.tooltip-description) {
+    display: block;
     font-size: 13px;
     line-height: 1.5;
     color: #6b7280;

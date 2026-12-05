@@ -3,12 +3,9 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import Icon from "@iconify/svelte";
 import { url } from "@utils/url-utils";
-import { onMount } from "svelte";
-import type { SearchResult } from "@/global";
+import { onMount, tick } from "svelte";
+import type { Pagefind, SearchResult } from "@/global";
 
-
-
-let keywordDesktop = "";
 
 /** 搜索历史，只存本机 */
 const HISTORY_KEY = "kirari:search-history";
@@ -20,7 +17,8 @@ let searched = false;
 function loadHistory() {
 	try {
 		const raw = localStorage.getItem(HISTORY_KEY);
-		history = raw ? JSON.parse(raw) : [];
+		const saved = raw ? JSON.parse(raw) : [];
+		history = Array.isArray(saved) ? saved.filter((v) => typeof v === "string").slice(0, HISTORY_MAX) : [];
 	} catch {
 		history = [];
 	}
@@ -43,11 +41,15 @@ function clearHistory() {
 		localStorage.removeItem(HISTORY_KEY);
 	} catch {}
 }
-let keywordMobile = "";
+let keyword = "";
 let result: SearchResult[] = [];
 let isSearching = false;
-let pagefindLoaded = false;
-let initialized = false;
+let failed = false;
+let open = false;
+let mobileInput: HTMLInputElement;
+let timer: ReturnType<typeof setTimeout>;
+let request = 0;
+let pagefind: Promise<Pagefind> | undefined;
 
 const fakeResult: SearchResult[] = [
 	{
@@ -67,116 +69,102 @@ const fakeResult: SearchResult[] = [
 	},
 ];
 
-const togglePanel = () => {
-	const panel = document.getElementById("search-panel");
-	panel?.classList.toggle("float-panel-closed");
-};
+async function loadPagefind(): Promise<Pagefind> {
+	const scriptUrl = url("/pagefind/pagefind.js");
+	const index = await import(/* @vite-ignore */ scriptUrl);
+	await index.options({ excerptLength: 20 });
+	return index;
+}
 
-const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
-	const panel = document.getElementById("search-panel");
-	if (!panel || !isDesktop) return;
-
-	if (show) {
-		panel.classList.remove("float-panel-closed");
-	} else {
-		panel.classList.add("float-panel-closed");
-	}
-};
-
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
-	if (!keyword) {
-		searched = false;
-		result = [];
-		// 空输入时若有历史，仍然展开面板把历史给出来
-		setPanelVisibility(history.length > 0, isDesktop);
-		return;
-	}
-
-	if (!initialized) {
-		return;
-	}
-
-	isSearching = true;
-
+async function search(query: string, id: number) {
 	try {
-		let searchResults: SearchResult[] = [];
-
-		if (import.meta.env.PROD && pagefindLoaded && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
-			searchResults = await Promise.all(
-				response.results.map((item) => item.data()),
-			);
-		} else if (import.meta.env.DEV) {
-			searchResults = fakeResult;
-		} else {
-			searchResults = [];
-			console.error("Pagefind is not available in production environment.");
+		let matches = fakeResult;
+		if (import.meta.env.PROD) {
+			pagefind ??= loadPagefind().catch((error) => {
+				pagefind = undefined;
+				throw error;
+			});
+			const index = await pagefind;
+			if (id !== request) return;
+			const response = await index.search(query);
+			if (id !== request) return;
+			matches = await Promise.all(response.results.map((item) => item.data()));
 		}
-
-		result = searchResults;
+		if (id !== request) return;
+		result = matches;
 		searched = true;
-		if (result.length > 0) rememberQuery(keyword);
-		/*
-		 * 零结果时也要展开面板。原来这里传的是 result.length > 0，
-		 * 搜不到就整个面板消失，用户得不到任何反馈，像是功能坏了。
-		 */
-		setPanelVisibility(true, isDesktop);
+		if (matches.length) rememberQuery(query);
 	} catch (error) {
+		if (id !== request) return;
 		console.error("Search error:", error);
-		result = [];
-		searched = true;
-		setPanelVisibility(true, isDesktop);
+		failed = true;
 	} finally {
-		isSearching = false;
+		if (id === request) isSearching = false;
 	}
-};
+}
+
+function updateQuery(value: string, mobile = false) {
+	keyword = value;
+	const query = value.trim();
+	const id = ++request;
+	clearTimeout(timer);
+	result = [];
+	searched = false;
+	failed = false;
+	isSearching = Boolean(query);
+	open = mobile || Boolean(query) || history.length > 0;
+	if (query) timer = setTimeout(() => search(query, id), 160);
+}
+
+async function togglePanel() {
+	open = !open;
+	if (open) {
+		await tick();
+		mobileInput.focus();
+	}
+}
+
+function handleOutsideClick(event: MouseEvent) {
+	if (event.target instanceof Element && !event.target.closest("#search-panel, #search-bar, #search-switch")) {
+		open = false;
+	}
+}
+
+// Pagefind 摘要只保留高亮标记，正文（包括 HTML 示例）交给 Svelte 作为文本渲染。
+function excerptParts(excerpt: string) {
+	const decoder = document.createElement("textarea");
+	let marked = false;
+	return excerpt.split(/(<\/?mark>)/g).flatMap((part) => {
+		if (part === "<mark>" || part === "</mark>") {
+			marked = part === "<mark>";
+			return [];
+		}
+		const text = part.replace(/&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi, (entity) => {
+			decoder.innerHTML = entity;
+			return decoder.value;
+		});
+		return [{ text, marked }];
+	});
+}
 
 onMount(() => {
 	loadHistory();
-	const initializeSearch = () => {
-		initialized = true;
-		pagefindLoaded =
-			typeof window !== "undefined" &&
-			!!window.pagefind &&
-			typeof window.pagefind.search === "function";
-		if (keywordDesktop) search(keywordDesktop, true);
-		if (keywordMobile) search(keywordMobile, false);
+	return () => {
+		clearTimeout(timer);
+		request++;
 	};
-
-	if (import.meta.env.DEV) {
-		initializeSearch();
-	} else {
-		document.addEventListener("pagefindready", () => {
-			initializeSearch();
-		});
-		document.addEventListener("pagefindloaderror", () => {
-			console.warn(
-				"Pagefind load error event received. Search functionality will be limited.",
-			);
-			initializeSearch(); // Initialize with pagefindLoaded as false
-		});
-
-		// Fallback in case events are not caught or pagefind is already loaded by the time this script runs
-		setTimeout(() => {
-			if (!initialized) {
-				initializeSearch();
-			}
-		}, 2000); // Adjust timeout as needed
-	}
 });
-
-$: if (initialized && keywordDesktop) {
-	(async () => {
-		await search(keywordDesktop, true);
-	})();
-}
-
-$: if (initialized && keywordMobile) {
-	(async () => {
-		await search(keywordMobile, false);
-	})();
-}
 </script>
+
+<svelte:window on:click={handleOutsideClick} on:keydown={(event) => {
+    if (event.key === "Escape" && open) {
+        if (document.getElementById("search-panel")?.contains(document.activeElement)) {
+            const trigger = mobileInput.offsetWidth ? "search-switch" : "desktop-search-input";
+            document.getElementById(trigger)?.focus();
+        }
+        open = false;
+    }
+}} />
 
 <!-- search bar for desktop view -->
 <div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-lg
@@ -184,20 +172,21 @@ $: if (initialized && keywordMobile) {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop} on:focus={() => search(keywordDesktop, true)}
+    <input id="desktop-search-input" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} value={keyword}
+           on:input={(e) => updateQuery(e.currentTarget.value)} on:focus={() => open = Boolean(keyword.trim()) || history.length > 0}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
 </div>
 
 <!-- toggle btn for phone/tablet view -->
-<button on:click={togglePanel} aria-label="Search Panel" id="search-switch"
+<button on:click={togglePanel} aria-label={i18n(I18nKey.search)} aria-controls="search-panel" aria-expanded={open} id="search-switch"
         class="btn-plain scale-animation lg:hidden! rounded-lg w-11 h-11 active:scale-90">
     <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
 </button>
 
 <!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-[30rem]
+<div id="search-panel" inert={!open} class:float-panel-closed={!open} class="float-panel search-panel absolute md:w-[30rem]
 top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
 
     <!-- search bar inside panel for phone/tablet -->
@@ -206,14 +195,15 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon="material-symbols:search" class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder="Search" bind:value={keywordMobile}
+        <input aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:this={mobileInput} value={keyword}
+               on:input={(e) => updateQuery(e.currentTarget.value, true)}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
-               focus:w-60 text-black/50 dark:text-white/50"
+               w-full text-black/75 dark:text-white/75"
         >
     </div>
 
     <!-- 空输入时给出搜索历史 -->
-    {#if !keywordDesktop && history.length > 0}
+    {#if !keyword.trim() && history.length > 0}
         <div class="search-aux">
             <div class="search-aux-head">
                 <span>最近搜过</span>
@@ -221,16 +211,20 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
             </div>
             <div class="search-history">
                 {#each history as h}
-                    <button type="button" class="search-chip" on:click={() => { keywordDesktop = h; }}>{h}</button>
+                    <button type="button" class="search-chip" on:click={() => updateQuery(h)}>{h}</button>
                 {/each}
             </div>
         </div>
     {/if}
 
     <!-- 搜了但没找到：给出反馈而不是让面板消失 -->
-    {#if searched && keywordDesktop && result.length === 0 && !isSearching}
+    {#if isSearching}
+        <div class="search-aux" role="status">正在搜索…</div>
+    {:else if failed}
+        <div class="search-aux" role="status">搜索暂时无法使用。<button class="search-chip" on:click={() => updateQuery(keyword)}>重试</button></div>
+    {:else if searched && keyword.trim() && result.length === 0}
         <div class="search-aux search-empty">
-            <div class="search-empty-title">没找到「{keywordDesktop}」相关的内容</div>
+            <div class="search-empty-title">没找到「{keyword}」相关的内容</div>
             <div class="search-empty-hint">换个说法试试，或者去归档里翻翻。</div>
         </div>
     {/if}
@@ -244,7 +238,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
                 {item.meta.title}<Icon icon="fa6-solid:chevron-right" class="transition text-[0.75rem] translate-x-1 my-auto text-[var(--primary)]"></Icon>
             </div>
             <div class="transition text-sm text-50">
-                {@html item.excerpt}
+                {#each excerptParts(item.excerpt) as part}{#if part.marked}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
             </div>
         </a>
     {/each}
