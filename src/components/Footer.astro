@@ -10,7 +10,7 @@ const daysRunning = Math.floor(
 );
 
 // 一言接口取不到时的兜底句子（原文案里混进了 "*&*haha" 这样的残留字符）
-const dailyQuote = "今天过得开心吗？";
+const dailyQuote = "祝你今日安好。";
 ---
 
 <div class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"></div>
@@ -36,10 +36,10 @@ const dailyQuote = "今天过得开心吗？";
 
     <!-- 安全运行天数 -->
     <div class="text-xs text-gray-500 dark:text-gray-400">
-        本网站已安全运行 <span id="run-days">{daysRunning}</span> 天
+        开站已 <span id="run-days">{daysRunning}</span> 天
     </div>
 <div class="text-xs text-gray-500 dark:text-gray-400">
-  Ciallo～(∠・ω&lt; )⌒☆
+
 </div>
 
 
@@ -47,10 +47,10 @@ const dailyQuote = "今天过得开心吗？";
     <div class="transition text-50 text-sm text-center">
         &copy; <span id="copyright-year">{currentYear}</span> {profileConfig.name}. All Rights Reserved. /
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('rss.xml')}>RSS</a> /
-        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>Sitemap</a><br>
+        <a class="transition link text-[var(--primary)] font-medium" target="_blank" href={url('sitemap-index.xml')}>站点地图</a><br>
         基于
         <a class="transition link text-[var(--primary)] font-medium" target="_blank" href="https://github.com/saicaca/fuwari">Fuwari</a>
-        深度二开
+        构建
     </div>
 </div>
 

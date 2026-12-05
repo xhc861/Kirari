@@ -226,6 +226,11 @@ function closePanels() {
 
 document.addEventListener("click", event => {
     if (!(event.target instanceof Element)) return;
+    if (event.target.closest("[data-panel-close]")) {
+        closePanels();
+        returnFocus?.focus({preventScroll:true});
+        return;
+    }
     if (event.target.closest("[data-nav-close]")) {
         closePanels();
         document.getElementById("nav-menu-switch")?.focus({preventScroll:true});

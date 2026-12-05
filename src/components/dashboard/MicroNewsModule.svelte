@@ -1,4 +1,5 @@
 <script lang="ts">
+import Modal from "../Modal.svelte";
 /**
  * 微新闻。
  *
@@ -13,7 +14,7 @@
  */
 
 import { relativeDay } from "@utils/date-utils";
-import { createEventDispatcher, onDestroy, onMount } from "svelte";
+import { createEventDispatcher, onMount } from "svelte";
 
 type Priority = "high" | "medium" | "low" | "doing";
 
@@ -53,7 +54,7 @@ const dispatch = createEventDispatcher<{ summary: string }>();
 let allNews: MicroNews[] = [];
 let loaded = false;
 let showModal = false;
-let modalElement: HTMLDivElement;
+
 
 // 筛选和分页状态
 let selectedSender = "all";
@@ -133,7 +134,7 @@ onMount(() => {
 });
 
 $: if (loaded) {
-	dispatch("summary", allNews.length ? `${allNews.length} 条` : "空着");
+	dispatch("summary", allNews.length ? `${allNews.length} 条` : "暂无");
 }
 
 function openModal() {
@@ -148,10 +149,6 @@ function closeModal() {
 	currentPage = 1;
 }
 
-function handleKeydown(event: KeyboardEvent) {
-	if (event.key === "Escape" && showModal) closeModal();
-}
-
 /** 绝对时间给 title 提示用 */
 function absolute(news: MicroNews): string {
 	return news.time ? `${news.date} ${news.time}` : news.date;
@@ -161,25 +158,12 @@ function when(news: MicroNews): string {
 	return relativeDay(new Date(news.date));
 }
 
-// 模态框移到 body 下并锁滚动，避免被展板的层叠上下文裁掉
-$: if (showModal && modalElement) {
-	document.body.appendChild(modalElement);
-	document.body.style.overflow = "hidden";
-} else if (!showModal && typeof document !== "undefined") {
-	document.body.style.overflow = "";
-}
-
-onDestroy(() => {
-	if (typeof document !== "undefined") document.body.style.overflow = "";
-});
 </script>
-
-<svelte:window on:keydown={handleKeydown} />
 
 {#if !loaded}
   <p class="empty">读取中…</p>
 {:else if allNews.length === 0}
-  <p class="empty">还没有消息。在 <code>public/micro-news.json</code> 里加一条试试。</p>
+  <p class="empty">暂无消息。</p>
 {:else}
   <ol class="feed">
     {#each preview as news (news.id)}
@@ -208,15 +192,7 @@ onDestroy(() => {
 
 <!-- 完整列表：筛选 + 分页，翻旧账的场景 -->
 {#if showModal}
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div bind:this={modalElement} class="modal-root" on:click={closeModal}>
-    <div class="modal" on:click|stopPropagation>
-      <div class="modal-head">
-        <h2 class="modal-title">全部微新闻</h2>
-        <button type="button" class="close" on:click={closeModal} title="关闭">×</button>
-      </div>
-
+  <Modal title="全部微新闻" width="42rem" dismiss={closeModal}>
       <div class="filters">
         <label class="filter">
           <span>发送者</span>
@@ -226,7 +202,7 @@ onDestroy(() => {
           </select>
         </label>
         <label class="filter">
-          <span>重要等级</span>
+          <span>重要程度</span>
           <select bind:value={selectedPriority}>
             <option value="all">全部</option>
             {#each Object.entries(PRIORITY_LABEL) as [value, label]}
@@ -240,7 +216,7 @@ onDestroy(() => {
             <option value="all">全部</option>
             <option value="today">今天</option>
             <option value="week">最近一周</option>
-            <option value="month">最近一月</option>
+            <option value="month">近一个月</option>
           </select>
         </label>
         <label class="filter">
@@ -275,7 +251,7 @@ onDestroy(() => {
             {/each}
           </ol>
         {:else}
-          <p class="no-results">这组条件下没有消息。换个筛选试试。</p>
+          <p class="no-results">没有符合条件的消息。</p>
         {/if}
       </div>
 
@@ -290,8 +266,7 @@ onDestroy(() => {
           </button>
         </div>
       {/if}
-    </div>
-  </div>
+  </Modal>
 {/if}
 
 <style>
@@ -452,73 +427,6 @@ onDestroy(() => {
   .more:hover { opacity: 1; }
 
   /* ---------- 模态框 ---------- */
-  .modal-root {
-    position: fixed;
-    inset: 0;
-    z-index: 999999;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 1rem;
-    overflow-y: auto;
-    animation: fade 0.2s ease-out;
-  }
-  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-
-  .modal {
-    width: 100%;
-    max-width: 46rem;
-    max-height: 88vh;
-    display: flex;
-    flex-direction: column;
-    border-radius: 1rem;
-    overflow: hidden;
-    background: var(--card-bg);
-    color: inherit;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35);
-    animation: rise 0.28s cubic-bezier(0.22, 0.8, 0.3, 1);
-  }
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(24px) scale(0.97); }
-    to   { opacity: 1; transform: none; }
-  }
-
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.1rem 1.35rem;
-    border-bottom: 1px solid var(--line-divider);
-  }
-
-  .modal-title {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-  }
-
-  .close {
-    width: 1.9rem;
-    height: 1.9rem;
-    display: grid;
-    place-items: center;
-    border: none;
-    border-radius: 50%;
-    background: var(--btn-regular-bg);
-    color: inherit;
-    font-size: 1.25rem;
-    line-height: 1;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.2s ease;
-  }
-  .close:hover {
-    background: var(--btn-plain-bg-hover);
-    transform: rotate(90deg);
-  }
-
   .filters {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
@@ -545,12 +453,7 @@ onDestroy(() => {
     cursor: pointer;
   }
 
-  .modal-body {
-    padding: 1.1rem 1.35rem;
-    overflow-y: auto;
-    flex: 1;
-  }
-
+  .modal-body { padding-block:1rem; }
   .modal-feed .entry { padding-bottom: 1.1rem; }
 
   .entry-meta {
@@ -601,11 +504,11 @@ onDestroy(() => {
 
   @media (max-width: 640px) {
     .filters { grid-template-columns: 1fr 1fr; padding: 0.8rem 1rem; }
-    .modal-head, .modal-body, .pager { padding-left: 1rem; padding-right: 1rem; }
+    .modal-body, .pager { padding-left: 1rem; padding-right: 1rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .modal-root, .modal { animation: none; }
+
     .close, .more, .page-btn { transition: none; }
   }
 </style>

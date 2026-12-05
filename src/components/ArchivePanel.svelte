@@ -109,7 +109,7 @@ function groupPosts(posts: Post[], tags: string[], categories: string[], uncateg
             </ul>
         </section>
     {:else}
-        <p class="archive-empty">这里暂时没有文章。{#if tags.length || categories.length || uncategorized}<a href={url("/works/posts/")}>查看全部文章</a>{/if}</p>
+        <p class="archive-empty">暂无文章。{#if tags.length || categories.length || uncategorized}<a href={url("/works/posts/")}>查看全部文章</a>{/if}</p>
     {/each}
 </div>
 <style>

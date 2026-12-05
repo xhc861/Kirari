@@ -38,6 +38,7 @@ onMount(() => {
 function switchScheme(newMode: LIGHT_DARK_MODE) {
 	mode = newMode;
 	setTheme(newMode);
+    hidePanel();
 }
 
 function toggleScheme() {
@@ -66,7 +67,7 @@ function hidePanel() {
 </script>
 
 <!-- z-50 make the panel higher than other float panels -->
-<div class="relative z-50" role="menu" tabindex="-1" on:mouseleave={hidePanel}>
+<div class="relative z-50" role="menu" tabindex="-1" on:mouseleave={hidePanel} on:focusout={event => {if (!event.currentTarget.contains(event.relatedTarget as Node)) hidePanel();}} on:keydown={event => {if(event.key === "Escape") {hidePanel();document.getElementById("scheme-switch")?.focus();} else if(event.key === "ArrowDown") {event.preventDefault();showPanel();document.querySelector<HTMLButtonElement>("#light-dark-panel button")?.focus();}}}>
     <button aria-label="切换明暗主题" title="切换明暗主题" role="menuitem" class="relative btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="scheme-switch" on:click={toggleScheme} on:mouseenter={showPanel}>
         <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
             <Icon icon={icons.light} class="text-[1.25rem]"></Icon>

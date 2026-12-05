@@ -16,9 +16,13 @@ const className = Astro.props.class;
     <div class="flex flex-col w-full gap-4 mb-4">
         <Profile></Profile>
     </div>
-    <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 top-4 sticky top-4">
+    <div id="sidebar-sticky" class="flex flex-col w-full gap-4">
         <Categories class="onload-animation" style="animation-delay: 150ms"></Categories>
         <Tag class="onload-animation" style="animation-delay: 200ms"></Tag>
         <TimeProgressWidget class="onload-animation" style="animation-delay: 250ms"></TimeProgressWidget>
     </div>
 </div>
+
+<style>
+    @media(min-width:1024px) and (min-height:810px) { #sidebar-sticky {position:sticky; top:1rem;} }
+</style>

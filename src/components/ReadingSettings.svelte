@@ -1,10 +1,11 @@
 <script lang="ts">
+import Modal from "./Modal.svelte";
 import { onMount } from "svelte";
 
 let fontSize = 16;
 let lineHeight = 1.75;
 let fontFamily = "default";
-let settingsElement: HTMLDialogElement;
+let settingsOpen = false;
 
 // 无障碍阅读功能
 let accessibilityMode = false;
@@ -120,7 +121,7 @@ function resetSettings() {
 
 function openSettings() {
     loadSettings();
-    settingsElement.showModal();
+    settingsOpen = true;
 }
 
 // 无障碍阅读功能
@@ -205,13 +206,8 @@ function removeFocusMode() {
   </button>
 </div>
 
-<dialog bind:this={settingsElement} class="settings-root" aria-label="阅读设置"
-    on:click|self={() => settingsElement.close()}>
-    <div class="settings-content">
-      <header class="settings-head">
-        <strong>阅读设置</strong>
-        <button on:click={() => settingsElement.close()} type="button">完成</button>
-      </header>
+{#if settingsOpen}
+  <Modal title="阅读设置" closeLabel="完成" width="25rem" dismiss={() => settingsOpen = false}>
       <div class="setting-group">
         <label>字体大小</label>
         <div class="control-group">
@@ -287,8 +283,8 @@ function removeFocusMode() {
       </div>
       
       <button class="reset-btn" on:click={resetSettings} type="button">重置设置</button>
-    </div>
-</dialog>
+  </Modal>
+{/if}
 
 <style>
   .reading-settings {
@@ -320,22 +316,7 @@ function removeFocusMode() {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
   
-  .settings-root {
-    position:fixed; inset:0; width:100%; max-width:none; height:100%; height:100dvh;
-    max-height:none; margin:0; padding:.75rem; border:0; background:transparent; color:inherit;
-  }
-  .settings-root[open] { display:grid; place-items:center; }
-  .settings-root::backdrop { background:rgba(12,20,30,.55); }
-  :global(html:has(.settings-root[open])) { overflow:hidden; }
-  .settings-content {
-    width:min(100%,24rem); max-height:100%; overflow-y:auto; overscroll-behavior:contain;
-    background:var(--card-bg); color:inherit; border:1px solid var(--surface-edge);
-    border-radius:var(--radius-large); padding:0 1.25rem 1.25rem; box-shadow:0 10px 40px #10182833;
-  }
-  .settings-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; position:sticky; top:0; z-index:1; background:var(--card-bg); border-bottom:1px solid var(--line-divider); margin-bottom:1rem; }
-  .settings-head button { color:var(--btn-content); min-width:44px; min-height:44px; }
   @media(max-width:767px) {
-    .settings-root { padding-bottom:max(.75rem, env(safe-area-inset-bottom)); }
     .control-group button, .accessibility-btn, .reset-btn, .font-select { min-height:44px; }
     .control-group button { min-width:44px; }
     .font-select { font-size:16px; }

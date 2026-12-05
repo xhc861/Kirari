@@ -13,7 +13,7 @@
 
 <div id="reading-done" class="reading-done" hidden>
     <span class="done-mark" aria-hidden="true"></span>
-    <span class="done-text"></span>
+    <span>全文完</span>
 </div>
 
 <style>
@@ -57,14 +57,6 @@
 
 <script is:inline>
 (() => {
-  /* 读完时说的话。随机取一句，别每次都一模一样 */
-  const DONE_WORDS = [
-    "读完了，辛苦你看到这儿。",
-    "到底了。要是有想法，往下留两句？",
-    "这篇就到这儿了，谢谢你读完。",
-    "看完了 —— 希望没浪费你的时间。",
-  ];
-
   function init() {
     /* ---------- 目录跟随 ---------- */
     const tocLinks = Array.from(
@@ -117,12 +109,6 @@
     /* ---------- 读完提示 ---------- */
     const done = document.getElementById("reading-done");
     if (!done || !article) return;
-
-    const textEl = done.querySelector(".done-text");
-    if (textEl && !textEl.textContent) {
-      textEl.textContent =
-        DONE_WORDS[Math.floor(Math.random() * DONE_WORDS.length)];
-    }
 
     const sentinel = document.createElement("div");
     sentinel.style.height = "1px";

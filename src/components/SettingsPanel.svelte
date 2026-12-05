@@ -145,7 +145,7 @@
 
 
 <div id="settings-panel" tabindex="-1" inert aria-label="界面设置" role="region" class="float-panel float-panel-closed absolute transition-all w-full max-w-[420px] right-4 px-4 py-4 top-[5.25rem]">
-      <h3>设置</h3>
+      <header class="panel-heading"><h3>界面设置</h3><button type="button" data-panel-close aria-label="关闭设置">完成</button></header>
       
       <!-- 选项卡 -->
       <div class="tabs">
@@ -176,7 +176,7 @@
             <label class="checkbox-label">
               <input type="checkbox" bind:checked={confettiEnabled} on:change={applySettings} />
               <span class="checkbox-custom"></span>
-              <span class="label-text">五彩纸屑（点击触发）</span>
+              <span class="label-text">点击时飘落纸屑</span>
             </label>
           </div>
           
@@ -259,7 +259,7 @@
           <!-- 播放列表 -->
           <div class="music-list">
             {#if musicPlaylist.length === 0}
-              <p class="empty-hint">暂无歌曲，请添加歌曲到播放列表</p>
+              <p class="empty-hint">歌单为空</p>
             {:else}
               {#each musicPlaylist as song, index}
                 <div class="music-item">

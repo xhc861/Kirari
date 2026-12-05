@@ -25,14 +25,14 @@ const DASH_WIDTH = "84rem";
 <Layout title={title} lang={lang}>
 
 <!-- Navbar -->
-<div id="top-row" class="z-50 pointer-events-none relative transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" style={`--page-width: ${DASH_WIDTH}`}>
+<div id="top-row" class="absolute inset-x-0 top-0 z-50 pointer-events-none transition-all duration-700 max-w-[var(--page-width)] px-0 md:px-4 mx-auto" style={`--page-width: ${DASH_WIDTH}`}>
     <div id="navbar-wrapper" class="pointer-events-auto sticky top-0 transition-all">
         <Navbar></Navbar>
     </div>
 </div>
 
 <!-- Main content without sidebar -->
-<div class="absolute w-full z-30 pointer-events-none" style={`top: 5.5rem; --page-width: ${DASH_WIDTH}`}>
+<div class="relative w-full z-30 pointer-events-none" style={`padding-top: 5.5rem; --page-width: ${DASH_WIDTH}`}>
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
         <div class="transition duration-700 w-full mx-auto px-3 md:px-4">
             <!--
@@ -44,13 +44,11 @@ const DASH_WIDTH = "84rem";
             <main id="swup-container" class="transition-swup-fade overflow-x-clip w-full">
                 <div id="content-wrapper" class="onload-animation">
                     <slot></slot>
-                    <div class="footer onload-animation hidden lg:block mt-8">
-                        <Footer></Footer>
-                    </div>
+
                 </div>
             </main>
 
-            <div class="footer onload-animation block lg:hidden mt-8">
+            <div class="footer onload-animation mt-8">
                 <Footer></Footer>
             </div>
         </div>

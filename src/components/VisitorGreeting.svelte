@@ -53,13 +53,13 @@ onMount(() => {
 	const lastPost = store.getItem(KEY_LAST_POST);
 
 	if (count === 0) {
-		message = "第一次来？随便逛。";
-		sub = "从这里开始读，也可以用顶栏搜索文章。";
+		message = "欢迎来读。";
+		sub = "";
 	} else if (last) {
 		const gap = daysBetween(last, today());
 		if (gap >= 30) {
 			message = "好久不见。";
-			sub = `上次来还是 ${gap} 天前。`;
+			sub = `距上次来访已有 ${gap} 天。`;
 		} else if (gap >= 7) {
 			message = "又见面了。";
 			sub = lastPost ? `上次你在看《${lastPost}》。` : "";

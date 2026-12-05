@@ -48,7 +48,7 @@ $: ordered = [...todos].sort(
 	(a, b) => Number(a.completed) - Number(b.completed),
 );
 
-$: if (loaded) dispatch("summary", total ? `${done}/${total}` : "空着");
+$: if (loaded) dispatch("summary", total ? `${done}/${total}` : "暂无");
 </script>
 
 {#if total > 0}
@@ -69,7 +69,7 @@ $: if (loaded) dispatch("summary", total ? `${done}/${total}` : "空着");
     <p class="all-done">都做完了。</p>
   {/if}
 {:else if loaded}
-  <p class="empty">暂时没有待办。在 <code>public/todos.json</code> 里加就会出现在这儿。</p>
+  <p class="empty">暂无待办。</p>
 {:else}
   <p class="empty">读取中…</p>
 {/if}
