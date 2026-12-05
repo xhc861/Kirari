@@ -154,11 +154,10 @@ function createHighlight(match: string, keyword: string): HTMLElement {
 	description.textContent = info.description;
 	tooltip.append(title, description);
 
-	if (info.url && URL.canParse(info.url, document.baseURI)) {
-		const url = new URL(info.url, document.baseURI);
-		if (url.protocol === "https:" || url.protocol === "http:") {
-			const link = document.createElement("a");
-			link.href = url.href;
+	if (info.url) {
+		const link = document.createElement("a");
+		link.href = info.url;
+		if (link.protocol === "https:" || link.protocol === "http:") {
 			link.target = "_blank";
 			link.rel = "noopener noreferrer";
 			link.className = "tooltip-link";
