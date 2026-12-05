@@ -6,7 +6,10 @@ let enabled = true;
 
 // 点击触发五彩纸屑
 function handleClick(event: MouseEvent) {
-	if (!enabled) return;
+	if (!enabled || event.detail === 0) return;
+    if (event.target instanceof Element && event.target.closest(
+        "a, button, input, textarea, select, label, summary, dialog, [role='button'], [contenteditable='true']"
+    )) return;
 
 	const x = event.clientX / window.innerWidth;
 	const y = event.clientY / window.innerHeight;
@@ -24,6 +27,7 @@ function handleClick(event: MouseEvent) {
 	];
 
 	confetti({
+		disableForReducedMotion: true,
 		particleCount: 50,
 		spread: 40,
 		origin: { x, y },

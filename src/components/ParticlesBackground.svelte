@@ -49,7 +49,8 @@ function initParticles() {
 	const height = canvas.height;
 	particles = [];
 
-	for (let i = 0; i < 50; i++) {
+	const count = Math.min(50, Math.max(12, Math.round(width * height / 16000)));
+	for (let i = 0; i < count; i++) {
 		particles.push(new Particle(width, height));
 	}
 }

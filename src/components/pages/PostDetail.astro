@@ -135,7 +135,7 @@ const jsonLd = {
             {siteConfig.toc.enable && contents.length > 0 && <details class="mobile-contents">
                 <summary>文章目录</summary>
                 <nav aria-label="文章目录">
-                    {contents.map(heading => <a href={`#${heading.slug}`} style={`--indent:${heading.depth - firstDepth}`}>{heading.text.replace(/#$/, "")}</a>)}
+                    {contents.map(heading => <a href={`#${heading.slug}`} data-no-swup style={`--indent:${heading.depth - firstDepth}`}>{heading.text.replace(/#$/, "")}</a>)}
                 </nav>
             </details>}
 
