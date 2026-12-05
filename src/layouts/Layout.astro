@@ -2,6 +2,7 @@
 // theme.css 必须先于 global.css：它提供 Tailwind base 与自定义 utility，
 // 各分片只 @reference 它（不产出），所以 base 只会在这里生成一次。
 import "../styles/theme.css";
+import "../styles/variables.styl";
 import "../styles/global.css";
 import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
@@ -207,7 +208,7 @@ const bannerOffset =
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`}/>
 
 	</head>
-	<body class=" min-h-screen transition " class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
+	<body class="min-h-screen transition text-slate-900 dark:text-slate-100" class:list={[{"lg:is-home": isHomePage, "enable-banner": enableBanner}]}
 		  data-overlayscrollbars-initialize
 	>
 		<div id="app-root" class="relative min-h-screen w-full">

@@ -54,7 +54,7 @@ onMount(() => {
 
 	if (count === 0) {
 		message = "第一次来？随便逛。";
-		sub = "左边是文章，上面能搜，按 / 也行。";
+		sub = "从这里开始读，也可以用顶栏搜索文章。";
 	} else if (last) {
 		const gap = daysBetween(last, today());
 		if (gap >= 30) {
